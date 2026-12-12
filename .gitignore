@@ -33,3 +33,7 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
+
+# one-time Supabase export (contains password hashes)
+/supabase-export/
+supabase-export.zip

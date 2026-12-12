@@ -16,8 +16,9 @@
     "db:studio": "prisma studio",
     "db:seed": "tsx prisma/seed.ts",
     "start:plesk": "node server.js",
-    "db:import-supabase": "tsx prisma/migrate-from-supabase.ts",
-    "plesk:install": "npm install --include=dev"
+    "plesk:install": "npm install --include=dev",
+    "db:export-supabase": "tsx prisma/export-from-supabase.ts",
+    "db:import-mysql": "tsx prisma/import-to-mysql.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

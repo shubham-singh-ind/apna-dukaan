@@ -46,7 +46,14 @@ Plesk → your domain → **Node.js** → **Enable Node.js**
 | Document root | `/apna-dukaan/public` |
 | Application startup file | `server.js` |
 
-**Custom environment variables** (same panel):
+**Environment variables:** put them in a file named `.env` in the application root
+(File Manager → `/apna-dukaan` → New File → `.env`), one `NAME="value"` per line.
+Plesk's **Custom environment variables** reach the running app but are **not** passed to
+**Run script** commands, so `prisma db push` would fail with
+`Environment variable not found: DATABASE_URL`. A `.env` file works for both, and it's
+git-ignored, so pulls won't overwrite it. (Don't set the same names in both places.)
+
+Variables:
 
 | Name | Value |
 |---|---|
@@ -74,15 +81,27 @@ Then click **Restart App**. Check `https://<domain>/api/health`.
 
 ## 5. Copy the data and photos from Supabase (one time)
 
-`prisma/migrate-from-supabase.ts` copies every row (same IDs, so `/shop/<id>` links keep
-working) and downloads every photo from Supabase Storage into `UPLOAD_DIR`, rewriting the
-URLs to `/uploads/...`. It's safe to re-run.
+The Plesk server's firewall blocks outgoing connections to Supabase (ports 5432/6543 give
+`ECONNREFUSED`), so this happens in two steps: export on your own computer, import on the
+server. All IDs are kept, so `/shop/<id>` links keep working. Both steps are safe to re-run.
 
-1. Supabase dashboard → **Connect** → **Direct connection** (port **5432**). Copy the URI.
-2. Add a temporary env var `SOURCE_DATABASE_URL` with that URI in the Node.js panel.
-3. **Run script**: `db:import-supabase`
-4. It prints a table of row counts. Source and MySQL counts must match.
-5. Remove `SOURCE_DATABASE_URL`, then **Restart App**.
+**On your computer**, from the project folder:
+
+```
+SOURCE_DATABASE_URL="postgresql://postgres.<ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres" npm run db:export-supabase
+```
+
+(Supabase → **Connect** → **Session pooler**; encode `@` in the password as `%40`.)
+This writes `supabase-export/` with `data.json` and every photo. Zip that folder.
+It contains admin password hashes, so it is git-ignored. Don't commit or share it.
+
+**On the server:**
+
+1. File Manager → application root → upload `supabase-export.zip` → **Extract** so you
+   have `<app root>/supabase-export/data.json`.
+2. Node.js → **Run script**: `db:import-mysql`
+3. It prints export vs MySQL row counts, and every row must match. Photos are copied into `UPLOAD_DIR`.
+4. Delete `supabase-export/` and the zip from the server, then **Restart App**.
 
 The admin logins come across too, so you can use the same admin email and password.
 
