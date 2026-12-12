@@ -3,6 +3,11 @@
 The newest entry comes first. Each entry records what changed, why, and anything a future agent needs to know.
 Keep entries short and link to files rather than pasting code.
 
+## 2026-12-12 — Fix: shop photos not showing in the owner app (web)
+
+- Flutter web loads images with XHR, so `/uploads/*` needs CORS too. The route now sends
+  `Access-Control-Allow-Origin: *`. That's safe because photos are public and the request carries no credentials.
+
 ## 2026-12-12 — Fix: categories/localities blocked by CORS in the owner app
 
 - The Flutter web app showed "You're offline" on the shop form. Chrome blocked `GET /api/v1/categories` and

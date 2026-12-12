@@ -20,7 +20,7 @@ The companion Flutter app lives in a separate repo: `~/Documents/engineering/flu
 - Hosted on **Plesk** (Node.js extension / Passenger, `server.js`). See [PLESK.md](PLESK.md).
   The app moved off Vercel + Supabase in Dec 2026.
 - Photos are on **local disk** (`UPLOAD_DIR`). The DB stores relative `/uploads/<shopId>/<uuid>.<ext>`
-  paths, served by `src/app/uploads/[...path]/route.ts`.
+  paths, served by `src/app/uploads/[...path]/route.ts` (sends `Access-Control-Allow-Origin: *` for Flutter web).
 
 ## Where things are
 
