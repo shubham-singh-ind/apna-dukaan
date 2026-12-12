@@ -1,15 +1,14 @@
 import { prisma } from "@/lib/db";
-import { ok, handleError } from "@/lib/api";
+import { ok } from "@/lib/api";
+import { ownerPreflight, publicOwnerRoute } from "@/lib/owner-api";
 
-// GET /api/v1/categories
-export async function GET() {
-  try {
-    const categories = await prisma.category.findMany({
-      where: { isActive: true },
-      orderBy: { name: "asc" },
-    });
-    return ok(categories);
-  } catch (e) {
-    return handleError(e);
-  }
-}
+// GET /api/v1/categories — also used by the owner app, so it sends CORS headers.
+export const GET = publicOwnerRoute(async () => {
+  const rows = await prisma.category.findMany({
+    where: { isActive: true },
+    orderBy: { name: "asc" },
+  });
+  return ok(rows);
+});
+
+export const OPTIONS = ownerPreflight;

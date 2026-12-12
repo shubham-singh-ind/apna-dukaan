@@ -49,7 +49,8 @@ src/components/admin/         client components: ShopForm, PhotoManager, ShopOwn
 - **Public queries must use `PUBLIC_SHOP_WHERE`.** It requires `status = APPROVED` and `isActive`. Never filter on `isActive` alone.
 - **Owner routes:** wrap handlers in `ownerRoute`/`publicOwnerRoute` and `export const OPTIONS = ownerPreflight`.
   Load shops with `findOwnedShop`, which returns 404 for shops the owner doesn't own, and return them with `serializeOwnerShop`
-  (absolute photo URLs). Owners can't set `verified/isFeatured/isActive/status/ownerId`.
+  (absolute photo URLs). Public routes the app also calls (`/categories`, `/localities`) use
+  `publicOwnerRoute` + `ownerPreflight` too, for CORS. Owners can't set `verified/isFeatured/isActive/status/ownerId`.
 - **Status rules:** owner-created shop → `PENDING`. An owner editing a `REJECTED` shop → back to `PENDING`.
   Admin rejecting a shop requires `rejectedReason`.
 - **Signing owners out:** bump `Owner.tokenVersion`. Password change, admin reset and deactivation already do this.

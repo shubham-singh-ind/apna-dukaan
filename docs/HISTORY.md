@@ -3,6 +3,13 @@
 The newest entry comes first. Each entry records what changed, why, and anything a future agent needs to know.
 Keep entries short and link to files rather than pasting code.
 
+## 2026-12-12 — Fix: categories/localities blocked by CORS in the owner app
+
+- The Flutter web app showed "You're offline" on the shop form. Chrome blocked `GET /api/v1/categories` and
+  `/localities` because those public routes sent no `Access-Control-Allow-Origin`; only `owner/*` routes did.
+  Wrapped both in `publicOwnerRoute` and added `OPTIONS = ownerPreflight`.
+  **Any public route the app calls must use the owner CORS wrappers.**
+
 ## 2026-12-12 — Fix: migration scripts didn't read .env
 
 - `db:import-mysql` failed on Plesk with "DATABASE_URL must point at the MySQL database", because plain `tsx`

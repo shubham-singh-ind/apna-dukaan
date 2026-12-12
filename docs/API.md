@@ -11,8 +11,8 @@ Only shops with `status = APPROVED` and `isActive = true` are returned.
 |---|---|---|
 | GET | `/shops?q=&category=<slug>&locality=<id>&page=&pageSize=` | → `{ shops, page, pageSize, total }`, max pageSize 50 |
 | GET | `/shops/{id}` | with photos and non-expired stock updates |
-| GET | `/categories` | active only |
-| GET | `/localities` | active only |
+| GET | `/categories` | active only; CORS like owner routes |
+| GET | `/localities` | active only; CORS like owner routes |
 | GET | `/api/health` | `{ status: "ok" }` |
 
 ## Owner app (`Authorization: Bearer <token>`)
