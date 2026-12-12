@@ -41,7 +41,9 @@ src/lib/
 src/app/(public)/             public pages
 src/app/admin/(protected)/    admin pages (layout runs requireAdmin): shops, approvals, owners, categories, localities
 src/app/api/v1/               public routes; admin/* (cookie); owner/* (Bearer)
-src/components/admin/         client components: ShopForm, PhotoManager, ShopOwnerPanel, OwnerManager, …
+src/components/admin/         ui.tsx (shared look: btn/input classes, Card, PageHeader, Badge, ShopStateBadge, …),
+                              icons.tsx, AdminNav (sidebar + mobile drawer + sign-out), ShopForm, PhotoManager,
+                              ShopOwnerPanel, OwnerManager, CatalogManager (categories + localities), …
 ```
 
 ## Rules and conventions
@@ -58,6 +60,8 @@ src/components/admin/         client components: ShopForm, PhotoManager, ShopOwn
 - **Auth runs on the Node runtime.** Don't add Edge middleware auth (it broke on Vercel before).
 - **MySQL:** `String` maps to VARCHAR(191), so long text needs `@db.Text`/`@db.VarChar(n)`. Search is already
   case-insensitive through the collation, so don't use Prisma `mode: "insensitive"`.
+- **Admin UI:** build from `components/admin/ui.tsx` + `components/admin/icons.tsx` (indigo on slate, white
+  rounded cards). Don't add one-off button or input styles. Admin list filters are GET params on server pages.
 - Public pages use plain server components, native `<img>` (no `next/image`) and inline SVG icons. Keep the JS tiny.
 
 ## Commands

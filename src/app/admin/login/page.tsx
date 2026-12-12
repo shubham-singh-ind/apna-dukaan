@@ -2,6 +2,8 @@
 
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { StoreIcon } from "@/components/icons";
+import { Alert, btn, cx, input, label } from "@/components/admin/ui";
 
 export default function AdminLoginPage() {
   return (
@@ -18,6 +20,7 @@ function LoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -39,33 +42,60 @@ function LoginForm() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
-      <form onSubmit={onSubmit} className="w-full max-w-sm space-y-4 rounded border p-6">
-        <h1 className="text-xl font-bold">Admin login</h1>
-        {error && <p className="text-sm text-red-600">{error}</p>}
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className="w-full rounded border px-3 py-2"
-          required
-        />
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="w-full rounded border px-3 py-2"
-          required
-        />
-        <button
-          disabled={loading}
-          className="w-full rounded bg-black px-4 py-2 text-white disabled:opacity-50"
-        >
-          {loading ? "Signing in…" : "Sign in"}
-        </button>
-      </form>
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-900 p-4">
+      <div className="w-full max-w-sm">
+        <div className="mb-6 flex flex-col items-center text-center text-white">
+          <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25">
+            <StoreIcon className="h-6 w-6" />
+          </span>
+          <h1 className="text-2xl font-bold tracking-tight">Apna Dukaan</h1>
+          <p className="text-sm text-indigo-100">Admin panel</p>
+        </div>
+        <form onSubmit={onSubmit} className="space-y-4 rounded-2xl bg-white p-6 shadow-xl">
+          <div>
+            <h2 className="text-lg font-semibold text-slate-900">Sign in</h2>
+            <p className="text-sm text-slate-500">Use your admin email and password.</p>
+          </div>
+          {error && <Alert>{error}</Alert>}
+          <div>
+            <label htmlFor="email" className={label}>Email</label>
+            <input
+              id="email"
+              type="email"
+              autoComplete="username"
+              autoFocus
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className={input}
+              required
+            />
+          </div>
+          <div>
+            <label htmlFor="password" className={label}>Password</label>
+            <div className="relative">
+              <input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className={cx(input, "pr-16")}
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                className="absolute inset-y-0 right-0 px-3 text-xs font-medium text-slate-500 hover:text-slate-800"
+              >
+                {showPassword ? "Hide" : "Show"}
+              </button>
+            </div>
+          </div>
+          <button disabled={loading} className={cx(btn.primary, "w-full py-2.5")}>
+            {loading ? "Signing in…" : "Sign in"}
+          </button>
+        </form>
+      </div>
     </div>
   );
 }

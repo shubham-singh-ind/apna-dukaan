@@ -3,6 +3,35 @@
 The newest entry comes first. Each entry records what changed, why, and anything a future agent needs to know.
 Keep entries short and link to files rather than pasting code.
 
+## 2026-12-12 — Admin panel redesign
+
+- **New look:** indigo on slate, matching the public site and the app. Shared pieces are in
+  [components/admin/ui.tsx](../src/components/admin/ui.tsx) and [icons.tsx](../src/components/admin/icons.tsx).
+- **Layout:** [AdminNav](../src/components/admin/AdminNav.tsx) is a fixed sidebar with icons, the current section
+  highlighted and a pending count. On mobile it becomes a top bar with a drawer. It has **Sign out** (new
+  `POST /api/v1/admin/logout`; before this there was no way to sign out) and "View site".
+- **Dashboard:**
+  - stat cards (live, pending, owners, categories) linking to their pages
+  - "no photos" and "no map location" warnings that open a filtered shop list
+  - lists of shops waiting for review and recently added shops
+- **Shops list:** thumbnails, a single state badge (Live / Pending / Rejected / Hidden), tabs, search
+  (name/address/phone) and category/locality filters, all as GET params (`q`, `state`, `category`,
+  `locality`, `missing=photos|location`). "Deactivate" is renamed **Hide**, because it's a soft delete.
+- **Shop editor:**
+  - layout: section cards (Basics, Contact & hours, Location, Visibility) plus a sidebar (Approval & owner, Photos)
+  - sticky save bar with unsaved/saved state; edits stay on the page instead of jumping back to the list
+  - field errors shown inline; "Check on map" link
+  - after creating a shop, you land on the editor with a hint to add photos
+- **Photos:** drag-and-drop, several at once, and **Make cover** (new `PUT /api/v1/admin/photos/order`).
+- **Approvals:** cards with photos, details, owner and submit date. Rejecting offers quick reasons.
+- **Owners:** cards, a "Generate" password button, an inline reset-password form (it replaced `window.prompt`),
+  and credentials shown once with **Copy**.
+- **Categories / localities:** one shared `CatalogManager`. It shows how many shops use each entry.
+- **Login:** branded page with a Show/Hide password toggle.
+- **Testing:** on a throwaway MySQL with `next dev`, screenshots taken with headless Chrome over CDP at 1280px and
+  390px. Checked with curl: photos/order (200/422/401), logout followed by /admin → 307 to login, and every filter.
+  typecheck, lint and build pass.
+
 ## 2026-12-12 — Fix: shop photos not showing in the owner app (web)
 
 - Flutter web loads images with XHR, so `/uploads/*` needs CORS too. The route now sends

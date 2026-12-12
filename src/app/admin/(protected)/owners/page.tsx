@@ -1,23 +1,22 @@
 import { prisma } from "@/lib/db";
 import OwnerManager from "@/components/admin/OwnerManager";
+import { PageHeader } from "@/components/admin/ui";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminOwnersPage() {
   const owners = await prisma.owner.findMany({
-    orderBy: { name: "asc" },
+    orderBy: [{ isActive: "desc" }, { name: "asc" }],
     include: { shops: { select: { id: true, name: true }, orderBy: { name: "asc" } } },
   });
+  const active = owners.filter((o) => o.isActive).length;
 
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-bold">Shop owners</h1>
-        <p className="text-sm text-gray-500">
-          Accounts for the Apna Dukaan owner app · {owners.length} total ·{" "}
-          {owners.filter((o) => o.isActive).length} active
-        </p>
-      </div>
+    <div>
+      <PageHeader
+        title="Shop owners"
+        description={`Accounts for the Apna Dukaan owner app · ${owners.length} total · ${active} active`}
+      />
       <OwnerManager
         owners={owners.map((o) => ({
           id: o.id,

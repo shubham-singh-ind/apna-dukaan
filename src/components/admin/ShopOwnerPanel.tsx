@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Alert, Badge, STATUS_META, btn, cx, input, label } from "./ui";
+import { CheckIcon, XIcon } from "./icons";
 
 interface Props {
   shopId: string;
@@ -13,13 +15,11 @@ interface Props {
   compact?: boolean;
 }
 
-const STATUS_STYLE = {
-  PENDING: "bg-amber-100 text-amber-800",
-  APPROVED: "bg-green-100 text-green-700",
-  REJECTED: "bg-red-100 text-red-700",
-} as const;
+const QUICK_REASONS = ["Photos are unclear", "Address is incomplete", "Duplicate of an existing shop", "Wrong category"];
 
 // Owner assignment + approval controls for one shop (PUT /api/v1/admin/shops/{id}).
+// Rendered bare (the caller wraps it in a Card) so it fits both the edit sidebar
+// and the approvals list.
 export default function ShopOwnerPanel({ shopId, status, rejectedReason, ownerId, owners, compact }: Props) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -45,79 +45,101 @@ export default function ShopOwnerPanel({ shopId, status, rejectedReason, ownerId
     return true;
   }
 
+  async function reject(e: React.FormEvent) {
+    e.preventDefault();
+    if (!reason.trim()) return;
+    if (await save({ status: "REJECTED", rejectedReason: reason.trim() })) {
+      setRejecting(false);
+      setReason("");
+    }
+  }
+
   return (
-    <div className={compact ? "space-y-2" : "space-y-3 rounded border p-4"}>
-      {!compact && <h2 className="font-semibold">Owner app</h2>}
-      {error && <p className="rounded bg-red-50 p-2 text-sm text-red-700">{error}</p>}
+    <div className="space-y-4">
+      {error && <Alert>{error}</Alert>}
 
       {!compact && (
-        <label className="flex items-center gap-2 text-sm">
-          <span className="w-28 text-gray-500">Owner</span>
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-sm text-slate-500">Status</span>
+          <Badge tone={STATUS_META[status].tone}>{STATUS_META[status].label}</Badge>
+        </div>
+      )}
+
+      {status === "REJECTED" && rejectedReason && (
+        <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
+          <span className="font-medium">Reason shown to owner:</span> {rejectedReason}
+        </p>
+      )}
+
+      {!rejecting && (
+        <div className={cx("flex flex-wrap gap-2", !compact && "[&>*]:flex-1")}>
+          {status !== "APPROVED" && (
+            <button type="button" disabled={busy} onClick={() => save({ status: "APPROVED" })} className={btn.success}>
+              <CheckIcon className="h-4 w-4" /> {busy ? "Saving…" : "Approve"}
+            </button>
+          )}
+          {status !== "REJECTED" && (
+            <button type="button" disabled={busy} onClick={() => setRejecting(true)} className={cx(btn.secondary, "text-red-700")}>
+              <XIcon className="h-4 w-4" /> Reject
+            </button>
+          )}
+        </div>
+      )}
+
+      {rejecting && (
+        <form onSubmit={reject} className="space-y-2 rounded-lg border border-red-200 bg-red-50/50 p-3">
+          <label className={label} htmlFor={`reason-${shopId}`}>Why? The owner sees this in the app.</label>
+          <textarea
+            id={`reason-${shopId}`}
+            autoFocus
+            rows={2}
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            placeholder="e.g. Please add a clear photo of the shop front."
+            className={input}
+          />
+          <div className="flex flex-wrap gap-1.5">
+            {QUICK_REASONS.map((r) => (
+              <button
+                key={r}
+                type="button"
+                onClick={() => setReason(r)}
+                className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-xs text-slate-600 hover:border-red-300 hover:text-red-700"
+              >
+                {r}
+              </button>
+            ))}
+          </div>
+          <div className="flex gap-2 pt-1">
+            <button disabled={busy || !reason.trim()} className={cx(btn.danger, btn.sm)}>
+              {busy ? "Rejecting…" : "Reject shop"}
+            </button>
+            <button type="button" onClick={() => setRejecting(false)} className={cx(btn.ghost, btn.sm)}>
+              Cancel
+            </button>
+          </div>
+        </form>
+      )}
+
+      {!compact && (
+        <div className="border-t border-slate-100 pt-4">
+          <label className={label} htmlFor={`owner-${shopId}`}>Owner account</label>
           <select
+            id={`owner-${shopId}`}
             defaultValue={ownerId ?? ""}
             disabled={busy}
             onChange={(e) => save({ ownerId: e.target.value || null })}
-            className="rounded border px-2 py-1"
+            className={input}
           >
-            <option value="">— none —</option>
+            <option value="">No owner</option>
             {owners.map((o) => (
               <option key={o.id} value={o.id}>
                 {o.name} (@{o.username})
               </option>
             ))}
           </select>
-        </label>
-      )}
-
-      <div className="flex flex-wrap items-center gap-2 text-sm">
-        {!compact && <span className="w-28 text-gray-500">Approval</span>}
-        <span className={`rounded px-1.5 py-0.5 text-xs ${STATUS_STYLE[status]}`}>{status}</span>
-        {status !== "APPROVED" && (
-          <button
-            disabled={busy}
-            onClick={() => save({ status: "APPROVED" })}
-            className="rounded bg-green-600 px-3 py-1 text-white disabled:opacity-50"
-          >
-            Approve
-          </button>
-        )}
-        {status !== "REJECTED" && !rejecting && (
-          <button disabled={busy} onClick={() => setRejecting(true)} className="text-red-600 hover:underline">
-            Reject…
-          </button>
-        )}
-      </div>
-
-      {status === "REJECTED" && rejectedReason && (
-        <p className="text-sm text-gray-500">Reason shown to owner: “{rejectedReason}”</p>
-      )}
-
-      {rejecting && (
-        <form
-          className="flex flex-wrap gap-2"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            if (!reason.trim()) return;
-            if (await save({ status: "REJECTED", rejectedReason: reason.trim() })) {
-              setRejecting(false);
-              setReason("");
-            }
-          }}
-        >
-          <input
-            autoFocus
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            placeholder="Reason (the owner sees this)"
-            className="min-w-64 flex-1 rounded border px-2 py-1 text-sm"
-          />
-          <button disabled={busy || !reason.trim()} className="rounded bg-red-600 px-3 py-1 text-sm text-white disabled:opacity-50">
-            Reject
-          </button>
-          <button type="button" onClick={() => setRejecting(false)} className="text-sm text-gray-500 hover:underline">
-            Cancel
-          </button>
-        </form>
+          <p className="mt-1 text-xs text-slate-500">The owner can manage this shop from the Apna Dukaan app.</p>
+        </div>
       )}
     </div>
   );
