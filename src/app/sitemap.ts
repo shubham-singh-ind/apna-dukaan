@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/db";
+import { PUBLIC_SHOP_WHERE } from "@/lib/shops";
 import { getBaseUrl } from "@/lib/base-url";
 
 // Derived from the request host, so URLs always match the crawled domain.
@@ -9,7 +10,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let shops: { id: string; updatedAt: Date }[] = [];
   try {
     shops = await prisma.shop.findMany({
-      where: { isActive: true },
+      where: PUBLIC_SHOP_WHERE,
       select: { id: true, updatedAt: true },
     });
   } catch {

@@ -1,0 +1,62 @@
+# API reference — `/api/v1`
+
+Every response uses one of two shapes: `{ "data": ... }` or `{ "error": { "message": string, "details"?: any } }`.
+Validation errors return **422**, and `details` holds Zod's flattened errors (`fieldErrors`).
+
+## Public (no auth)
+
+Only shops with `status = APPROVED` and `isActive = true` are returned.
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/shops?q=&category=<slug>&locality=<id>&page=&pageSize=` | → `{ shops, page, pageSize, total }`, max pageSize 50 |
+| GET | `/shops/{id}` | with photos and non-expired stock updates |
+| GET | `/categories` | active only |
+| GET | `/localities` | active only |
+| GET | `/api/health` | `{ status: "ok" }` |
+
+## Owner app (`Authorization: Bearer <token>`)
+
+Tokens come from login. They're valid for 30 days and become invalid if the owner is deactivated or the password changes.
+**401** means sign in again. A shop the owner doesn't own returns **404**.
+CORS: origins in `APP_ALLOWED_ORIGINS`, plus any `http://localhost:*` outside production.
+
+| Method | Path | Body | Returns |
+|---|---|---|---|
+| POST | `/owner/auth/login` | `{ username, password }` | `{ token, owner }`. Username is case-insensitive. 5 tries per 15 min → 429 |
+| GET | `/owner/me` | – | `{ id, name, username, phone, shopCount }` |
+| POST | `/owner/me/password` | `{ currentPassword, newPassword (≥8) }` | `{ token }`. Other devices are signed out |
+| GET | `/owner/shops` | – | `OwnerShop[]`, newest first, all statuses |
+| POST | `/owner/shops` | `{ name, categoryId, localityId, address, lat?, lng?, phone?, whatsapp?, hours?, description? }` | `OwnerShop` with `status: "PENDING"` |
+| GET | `/owner/shops/{id}` | – | `OwnerShop` |
+| PATCH | `/owner/shops/{id}` | any subset of the create fields (`null` clears optional ones) | `OwnerShop`. A `REJECTED` shop goes back to `PENDING` |
+| POST | `/owner/shops/{id}/photos` | multipart `file` (jpeg/png/webp, ≤4 MB, ≤10 photos) | `{ id, url, sort }` |
+| DELETE | `/owner/shops/{id}/photos/{photoId}` | – | `{ id }` |
+| PUT | `/owner/shops/{id}/photos/order` | `{ ids: string[] }`, every photo exactly once; the first is the cover | `OwnerShop` |
+
+Use the public `/categories` and `/localities` for pickers.
+
+```ts
+OwnerShop = {
+  id, name, description, address, lat, lng, phone, whatsapp, hours,
+  status: "PENDING" | "APPROVED" | "REJECTED", rejectedReason: string | null,
+  isActive, verified,
+  category: { id, name, slug }, locality: { id, name, pincode, city },
+  photos: { id, url /* absolute */, sort }[], coverUrl: string | null,
+  publicUrl: string | null /* website URL once approved and active */,
+  createdAt, updatedAt
+}
+```
+
+## Admin (cookie `ad_admin_session`, from `POST /admin/login`)
+
+| Method | Path | Notes |
+|---|---|---|
+| POST | `/admin/login` | `{ email, password }`, sets the cookie |
+| POST | `/admin/shops` | create (status APPROVED by default) |
+| PUT | `/admin/shops/{id}` | edit. Also `ownerId` (null to unassign), `status`, `rejectedReason` (required with REJECTED) |
+| DELETE | `/admin/shops/{id}` | soft delete (`isActive=false`) |
+| GET, POST | `/admin/owners` | list (with shopCount) and create `{ name, username, password, phone? }`. 409 if the username is taken |
+| PUT | `/admin/owners/{id}` | `{ name?, phone?, isActive?, password? }`. A reset or deactivation signs the owner out |
+| POST | `/admin/photos`, DELETE `/admin/photos/{id}` | shop photos |
+| `/admin/categories[/{id}]`, `/admin/localities[/{id}]`, `/admin/updates` | | CRUD |

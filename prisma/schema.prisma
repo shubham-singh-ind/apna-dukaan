@@ -49,11 +49,17 @@ model Shop {
   isFeatured  Boolean  @default(false)
   isActive    Boolean  @default(true)
 
+  // Owner app: who manages this shop, and whether an admin has approved it.
+  // Public site shows only status = APPROVED AND isActive (see lib/shops.ts).
+  ownerId        String?
+  status         ShopStatus @default(APPROVED)
+  rejectedReason String?    @db.VarChar(500)
+
   category Category      @relation(fields: [categoryId], references: [id])
   locality Locality      @relation(fields: [localityId], references: [id])
+  owner    Owner?        @relation(fields: [ownerId], references: [id], onDelete: SetNull)
   photos   ShopPhoto[]
   updates  StockUpdate[]
-  owner    Owner?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -62,6 +68,14 @@ model Shop {
   @@index([localityId])
   @@index([isFeatured])
   @@index([isActive])
+  @@index([ownerId])
+  @@index([status])
+}
+
+enum ShopStatus {
+  PENDING // added by an owner in the app, waiting for admin approval
+  APPROVED
+  REJECTED
 }
 
 model ShopPhoto {
@@ -92,13 +106,17 @@ model StockUpdate {
   @@index([expiresAt])
 }
 
-// Phase 2 — owner self-service
+// Shop owner account for the mobile app. Created by an admin (no self sign-up).
 model Owner {
-  id     String @id @default(cuid())
-  phone  String @unique
-  shopId String @unique
-
-  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  id           String  @id @default(cuid())
+  name         String
+  username     String  @unique
+  passwordHash String
+  phone        String?
+  isActive     Boolean @default(true)
+  // Embedded in the owner JWT as `ver`; bump it to sign the owner out everywhere.
+  tokenVersion Int     @default(0)
+  shops        Shop[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

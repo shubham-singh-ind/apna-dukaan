@@ -13,6 +13,7 @@
  * (Falls back to DATABASE_URL if it's a postgres URL.) Contains admin password
  * hashes — don't commit it; delete it after the import.
  */
+import "./load-env"; // must be first: tsx does not read .env
 import { mkdir, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { Client } from "pg";

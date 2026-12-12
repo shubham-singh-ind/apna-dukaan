@@ -3,19 +3,25 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import ShopForm from "@/components/admin/ShopForm";
 import PhotoManager from "@/components/admin/PhotoManager";
+import ShopOwnerPanel from "@/components/admin/ShopOwnerPanel";
 
 export const dynamic = "force-dynamic";
 
 export default async function EditShopPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
 
-  const [shop, categories, localities] = await Promise.all([
+  const [shop, categories, localities, owners] = await Promise.all([
     prisma.shop.findUnique({
       where: { id },
       include: { photos: { orderBy: { sort: "asc" } } },
     }),
     prisma.category.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
     prisma.locality.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    prisma.owner.findMany({
+      where: { isActive: true },
+      orderBy: { name: "asc" },
+      select: { id: true, name: true, username: true },
+    }),
   ]);
 
   if (!shop) notFound();
@@ -28,6 +34,13 @@ export default async function EditShopPage({ params }: { params: Promise<{ id: s
         <span>{shop.name}</span>
       </div>
       <h1 className="text-2xl font-bold">Edit shop</h1>
+      <ShopOwnerPanel
+        shopId={shop.id}
+        status={shop.status}
+        rejectedReason={shop.rejectedReason}
+        ownerId={shop.ownerId}
+        owners={owners}
+      />
       <ShopForm
         categories={categories}
         localities={localities}

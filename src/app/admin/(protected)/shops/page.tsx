@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 // Shop management list — track onboarding progress; edit/delete each shop.
 export default async function AdminShopsPage() {
   const shops = await prisma.shop.findMany({
-    include: { category: true, locality: true },
+    include: { category: true, locality: true, owner: { select: { name: true } } },
     orderBy: { createdAt: "desc" },
   });
 
@@ -64,6 +64,16 @@ export default async function AdminShopsPage() {
                     >
                       {s.isActive ? "Active" : "Inactive"}
                     </span>
+                    {s.status !== "APPROVED" && (
+                      <span
+                        className={`ml-2 rounded px-1.5 py-0.5 text-xs ${
+                          s.status === "PENDING" ? "bg-amber-100 text-amber-800" : "bg-red-100 text-red-700"
+                        }`}
+                      >
+                        {s.status === "PENDING" ? "Pending approval" : "Rejected"}
+                      </span>
+                    )}
+                    {s.owner && <span className="ml-2 text-xs text-gray-500">Owner: {s.owner.name}</span>}
                     {s.verified && <span className="ml-2 text-xs text-indigo-600">✓ Verified</span>}
                     {s.isFeatured && (
                       <span className="ml-2 rounded bg-yellow-100 px-1.5 py-0.5 text-xs">

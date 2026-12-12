@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { prisma } from "@/lib/db";
+import { PUBLIC_SHOP_WHERE } from "@/lib/shops";
 import { imageSrcForOg } from "@/lib/storage";
 
 // Explicit OG image route at a fixed URL: /shop/{id}/og — referenced directly
@@ -13,8 +14,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const { id } = await params;
 
   const shop = await prisma.shop
-    .findUnique({
-      where: { id },
+    .findFirst({
+      where: { id, ...PUBLIC_SHOP_WHERE },
       include: {
         category: { select: { name: true } },
         locality: { select: { name: true, city: true } },

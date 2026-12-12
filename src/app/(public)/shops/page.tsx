@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
+import { PUBLIC_SHOP_WHERE } from "@/lib/shops";
 import { type ShopCardData } from "@/components/ShopCard";
 import NearbyShops from "@/components/NearbyShops";
 import { StoreIcon, ChevronRightIcon } from "@/components/icons";
@@ -14,7 +15,7 @@ export default async function ShopsPage({ searchParams }: { searchParams: Search
   const [shops, categoryRow, localityRow] = await Promise.all([
     prisma.shop.findMany({
       where: {
-        isActive: true,
+        ...PUBLIC_SHOP_WHERE,
         ...(category ? { category: { slug: category } } : {}),
         ...(locality ? { localityId: locality } : {}),
         ...(q

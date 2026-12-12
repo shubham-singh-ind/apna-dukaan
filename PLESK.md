@@ -138,3 +138,9 @@ changed, run `db:push` before building.
 Plesk Backup Manager covers the MySQL database and files under
 `/var/www/vhosts/<domain>/`. That includes `apna-dukaan-uploads`, which is the only
 copy of the shop photos. Make sure scheduled backups are on.
+
+## Owner app update (Dec 2026)
+
+This release adds owner accounts and approval status to the schema. After pulling it:
+**Run script** `db:push`, then `build`, then **Restart App**. Existing shops keep `status = APPROVED`, so the
+site doesn't change. Create owner accounts under **Admin → Owners**.

@@ -8,6 +8,7 @@
  *
  *   npm run db:import-mysql            (reads ./supabase-export)
  */
+import "./load-env"; // must be first: tsx does not read .env
 import { cp, readFile } from "node:fs/promises";
 import path from "node:path";
 import { PrismaClient } from "@prisma/client";
@@ -30,7 +31,8 @@ async function main() {
   await prisma.shop.createMany({ data: data.Shop, skipDuplicates: true });
   await prisma.shopPhoto.createMany({ data: data.ShopPhoto, skipDuplicates: true });
   await prisma.stockUpdate.createMany({ data: data.StockUpdate, skipDuplicates: true });
-  await prisma.owner.createMany({ data: data.Owner, skipDuplicates: true });
+  // Old Supabase `Owner` rows (phone + shopId, no login) don't fit the new owner
+  // account model; owners are created fresh from the admin panel instead.
 
   await cp(path.join(DIR, "uploads"), UPLOAD_DIR, { recursive: true, force: false }).catch((e) => {
     if (e.code !== "ENOENT") throw e; // no photos at all is fine
@@ -44,7 +46,6 @@ async function main() {
     ["Shop", await prisma.shop.count()],
     ["ShopPhoto", await prisma.shopPhoto.count()],
     ["StockUpdate", await prisma.stockUpdate.count()],
-    ["Owner", await prisma.owner.count()],
   ];
   console.log("\nTable        export  mysql");
   for (const [t, n] of counts) {

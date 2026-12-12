@@ -17,6 +17,10 @@ const updateSchema = z.object({
   verified: z.boolean().optional(),
   isFeatured: z.boolean().optional(),
   isActive: z.boolean().optional(),
+  // Owner app: assignment + approval.
+  ownerId: z.string().min(1).nullable().optional(),
+  status: z.enum(["PENDING", "APPROVED", "REJECTED"]).optional(),
+  rejectedReason: z.string().trim().max(500).nullable().optional(),
 });
 
 // PUT /api/v1/admin/shops/{id}
@@ -25,6 +29,14 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     if (!(await getAdminSession())) return error("Unauthorized", 401);
     const { id } = await params;
     const data = updateSchema.parse(await req.json());
+    if (data.status === "REJECTED" && !data.rejectedReason) {
+      return error("Give a reason when rejecting — the owner sees it in the app.", 422);
+    }
+    if (data.status === "APPROVED" || data.status === "PENDING") data.rejectedReason = null;
+    if (data.ownerId) {
+      const owner = await prisma.owner.findUnique({ where: { id: data.ownerId }, select: { id: true } });
+      if (!owner) return error("Owner not found", 422);
+    }
     const shop = await prisma.shop.update({ where: { id }, data });
     return ok(shop);
   } catch (e) {

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { absoluteUrl } from "@/lib/storage";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
+import { PUBLIC_SHOP_WHERE } from "@/lib/shops";
 import { getBaseUrl } from "@/lib/base-url";
 import {
   PhoneIcon,
@@ -15,9 +16,9 @@ import {
 type Params = Promise<{ id: string }>;
 
 function getShop(id: string) {
-  // findFirst (not findUnique) so we can require isActive — inactive shops 404.
+  // findFirst (not findUnique) so we can filter — inactive or unapproved shops 404.
   return prisma.shop.findFirst({
-    where: { id, isActive: true },
+    where: { id, ...PUBLIC_SHOP_WHERE },
     include: {
       category: true,
       locality: true,

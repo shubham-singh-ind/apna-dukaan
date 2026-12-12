@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { PUBLIC_SHOP_WHERE } from "@/lib/shops";
 import { ok, handleError } from "@/lib/api";
 
 // GET /api/v1/shops?category=&locality=&q=&page=&pageSize=
@@ -12,7 +13,7 @@ export async function GET(req: Request) {
     const pageSize = Math.min(50, Math.max(1, Number(searchParams.get("pageSize") ?? 20)));
 
     const where = {
-      isActive: true,
+      ...PUBLIC_SHOP_WHERE,
       ...(category ? { category: { slug: category } } : {}),
       ...(locality ? { localityId: locality } : {}),
       ...(q

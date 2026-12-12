@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
+import { prisma } from "@/lib/db";
 
 // Auth gate for all admin pages except /admin/login (which sits outside this
 // route group). Runs on the Node runtime, so JWT_SECRET is available and
@@ -10,6 +11,7 @@ export default async function AdminProtectedLayout({
   children: React.ReactNode;
 }) {
   await requireAdmin();
+  const pending = await prisma.shop.count({ where: { status: "PENDING" } }).catch(() => 0);
 
   return (
     <div className="min-h-screen flex">
@@ -18,6 +20,13 @@ export default async function AdminProtectedLayout({
         <nav className="flex flex-col gap-1 text-sm">
           <Link href="/admin">Dashboard</Link>
           <Link href="/admin/shops">Shops</Link>
+          <Link href="/admin/approvals">
+            Approvals
+            {pending > 0 && (
+              <span className="ml-2 rounded-full bg-amber-500 px-1.5 text-xs text-white">{pending}</span>
+            )}
+          </Link>
+          <Link href="/admin/owners">Owners</Link>
           <Link href="/admin/categories">Categories</Link>
           <Link href="/admin/localities">Localities</Link>
         </nav>

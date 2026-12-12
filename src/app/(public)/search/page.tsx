@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { PUBLIC_SHOP_WHERE } from "@/lib/shops";
 import ShopCard, { type ShopCardData } from "@/components/ShopCard";
 import { SearchIcon } from "@/components/icons";
 
@@ -13,7 +14,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
   const results = query
     ? await prisma.shop.findMany({
         where: {
-          isActive: true,
+          ...PUBLIC_SHOP_WHERE,
           OR: [
             { name: { contains: query } },
             { description: { contains: query } },

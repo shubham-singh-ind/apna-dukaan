@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { PUBLIC_SHOP_WHERE } from "@/lib/shops";
 import { ok, error, handleError } from "@/lib/api";
 
 // GET /api/v1/shops/{id} — shop detail with photos + non-expired updates.
@@ -6,7 +7,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   try {
     const { id } = await params;
     const shop = await prisma.shop.findFirst({
-      where: { id, isActive: true },
+      where: { id, ...PUBLIC_SHOP_WHERE },
       include: {
         category: true,
         locality: true,

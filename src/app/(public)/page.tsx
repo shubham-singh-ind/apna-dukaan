@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
+import { PUBLIC_SHOP_WHERE } from "@/lib/shops";
 import { type ShopCardData } from "@/components/ShopCard";
 import NearbyShops from "@/components/NearbyShops";
 import {
@@ -29,7 +30,7 @@ export default async function HomePage() {
       prisma.category.findMany({ where: { isActive: true }, orderBy: { name: "asc" } }),
       prisma.locality.findMany({ where: { isActive: true }, orderBy: { name: "asc" } }),
       prisma.shop.findMany({
-        where: { isFeatured: true, isActive: true },
+        where: { isFeatured: true, ...PUBLIC_SHOP_WHERE },
         orderBy: { createdAt: "desc" },
         take: 6,
         include: SHOP_INCLUDE,

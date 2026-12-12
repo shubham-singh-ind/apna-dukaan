@@ -5,11 +5,13 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminDashboard() {
   const session = await getAdminSession();
-  const [shops, categories, localities, updates] = await Promise.all([
+  const [shops, categories, localities, updates, owners, pending] = await Promise.all([
     prisma.shop.count(),
     prisma.category.count(),
     prisma.locality.count(),
     prisma.stockUpdate.count(),
+    prisma.owner.count(),
+    prisma.shop.count({ where: { status: "PENDING" } }),
   ]);
 
   const stats = [
@@ -17,6 +19,8 @@ export default async function AdminDashboard() {
     { label: "Categories", value: categories },
     { label: "Localities", value: localities },
     { label: "Stock updates", value: updates },
+    { label: "Owners", value: owners },
+    { label: "Pending approval", value: pending },
   ];
 
   return (

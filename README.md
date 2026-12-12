@@ -2,12 +2,15 @@
 
 Hyperlocal neighborhood shop discovery platform (MVP). See [PROJECT.md](PROJECT.md) for the PRD + HLD.
 
+**AI agents / new contributors: start with [AGENTS.md](AGENTS.md)** (codebase map + rules),
+[docs/API.md](docs/API.md) and [docs/HISTORY.md](docs/HISTORY.md). Deploy: [PLESK.md](PLESK.md).
+
 ## Stack
 
 - **Next.js 15** (App Router, SSR) — public site + admin panel + versioned API routes
-- **PostgreSQL** via **Prisma**
-- **S3-compatible** object storage for images
-- **JWT** cookie auth for the admin panel
+- **MySQL** via **Prisma**, hosted on **Plesk**
+- Shop photos on local disk (`UPLOAD_DIR`)
+- **JWT** cookie auth for the admin panel; Bearer JWT for the owner mobile app (`/api/v1/owner/*`)
 
 > Note: The HLD describes a separate Node/Express backend. The MVP ships the API as
 > Next.js route handlers under `/api/v1/*` for speed; it can be extracted into a
@@ -22,11 +25,11 @@ prisma/
 src/
   app/
     (public)/          # homepage, listing, shop detail, search
-    admin/             # dashboard, login, shops, categories, localities
-    api/v1/            # public + /admin API route handlers
+    admin/             # dashboard, login, shops, approvals, owners, categories, localities
+    api/v1/            # public, /admin (cookie) and /owner (Bearer) route handlers
+    uploads/           # serves photos from UPLOAD_DIR
   components/          # public/ and admin/ UI components
-  lib/                 # db, auth, s3, env, api helpers
-  middleware.ts        # protects /admin and /api/v1/admin
+  lib/                 # db, auth, owner-auth, owner-api, shops, storage, env, api helpers
   types/
 ```
 
@@ -37,7 +40,7 @@ src/
 npm install
 
 # 2. Configure environment
-cp .env.example .env      # then fill in DATABASE_URL, JWT_SECRET, S3_*
+cp .env.example .env      # then fill in DATABASE_URL (MySQL), JWT_SECRET, UPLOAD_DIR
 
 # 3. Set up the database
 npm run db:generate       # generate Prisma client

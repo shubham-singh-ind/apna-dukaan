@@ -38,6 +38,8 @@ export async function createSessionToken(payload: AdminSession): Promise<string>
 export async function verifySessionToken(token: string): Promise<AdminSession | null> {
   try {
     const { payload } = await jwtVerify(token, secret());
+    // Owner-app tokens share JWT_SECRET; never let one act as an admin session.
+    if (payload.aud !== undefined) return null;
     return { sub: String(payload.sub), email: String(payload.email) };
   } catch {
     return null;
