@@ -4,7 +4,7 @@ import { getAdminSession } from "@/lib/auth";
 import { uploadShopPhoto } from "@/lib/storage";
 
 // POST /api/v1/admin/photos  (multipart/form-data: shopId, file)
-// Uploads the image to Supabase Storage and saves a ShopPhoto row (URL only).
+// Saves the image to UPLOAD_DIR on disk and saves a ShopPhoto row (URL only).
 export async function POST(req: Request) {
   try {
     if (!(await getAdminSession())) return error("Unauthorized", 401);

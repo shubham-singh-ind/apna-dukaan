@@ -1,23 +1,26 @@
-import { createClient } from "@supabase/supabase-js";
+import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
+import path from "node:path";
 
-// Supabase Storage for shop photos. The DB stores only the public URL; image
-// bytes live in the bucket. Uploads are proxied through our Node API route, so
-// this uses the service-role key and never runs in the browser.
-const BUCKET = process.env.SUPABASE_STORAGE_BUCKET ?? "shop-photos";
+// Shop photos live on the server's local disk (Plesk). The DB stores only the
+// public path, e.g. `/uploads/<shopId>/<uuid>.jpg`; the bytes are served by the
+// `src/app/uploads/[...path]` route handler.
+//
+// UPLOAD_DIR should point OUTSIDE the build output so redeploys never wipe it.
+// Default: `<app root>/uploads` (git-ignored).
+export const UPLOAD_URL_PREFIX = "/uploads/";
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
-// Keep under Vercel's ~4.5MB serverless request-body limit for proxied uploads.
 const MAX_BYTES = 4 * 1024 * 1024;
 
-function client() {
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) {
-    throw new Error(
-      "Supabase Storage is not configured (set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY).",
-    );
-  }
-  return createClient(url, key, { auth: { persistSession: false } });
+export function uploadDir(): string {
+  return path.resolve(process.env.UPLOAD_DIR || path.join(process.cwd(), "uploads"));
 }
+
+export const CONTENT_TYPES: Record<string, string> = {
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".png": "image/png",
+  ".webp": "image/webp",
+};
 
 function extFor(type: string): string {
   if (type === "image/png") return "png";
@@ -25,7 +28,26 @@ function extFor(type: string): string {
   return "jpg";
 }
 
-/** Upload one image for a shop and return its public URL. Validates type + size. */
+/**
+ * Map a public `/uploads/...` URL (or the path segments after `/uploads/`) to an
+ * absolute file path inside UPLOAD_DIR. Returns null for anything that would
+ * escape the directory (path traversal) or isn't one of our uploads.
+ */
+export function resolveUploadPath(urlOrSegments: string | string[]): string | null {
+  let rel: string;
+  if (Array.isArray(urlOrSegments)) {
+    rel = urlOrSegments.join("/");
+  } else {
+    if (!urlOrSegments.startsWith(UPLOAD_URL_PREFIX)) return null;
+    rel = urlOrSegments.slice(UPLOAD_URL_PREFIX.length);
+  }
+  const root = uploadDir();
+  const full = path.resolve(root, rel);
+  if (!full.startsWith(root + path.sep)) return null;
+  return full;
+}
+
+/** Save one image for a shop and return its public URL. Validates type + size. */
 export async function uploadShopPhoto(shopId: string, file: File): Promise<string> {
   if (!ALLOWED_TYPES.includes(file.type)) {
     throw new Error(`Unsupported image type: ${file.type || "unknown"} (jpeg, png, webp only)`);
@@ -33,24 +55,43 @@ export async function uploadShopPhoto(shopId: string, file: File): Promise<strin
   if (file.size > MAX_BYTES) {
     throw new Error("Image too large (max 4MB).");
   }
+  if (!/^[a-zA-Z0-9_-]+$/.test(shopId)) throw new Error("Invalid shop id");
 
-  const key = `${shopId}/${crypto.randomUUID()}.${extFor(file.type)}`;
-  const bytes = new Uint8Array(await file.arrayBuffer());
+  const rel = `${shopId}/${crypto.randomUUID()}.${extFor(file.type)}`;
+  const full = resolveUploadPath(UPLOAD_URL_PREFIX + rel);
+  if (!full) throw new Error("Invalid upload path");
 
-  const supabase = client();
-  const { error } = await supabase.storage
-    .from(BUCKET)
-    .upload(key, bytes, { contentType: file.type, upsert: false });
-  if (error) throw new Error(`Upload failed: ${error.message}`);
-
-  return supabase.storage.from(BUCKET).getPublicUrl(key).data.publicUrl;
+  await mkdir(path.dirname(full), { recursive: true });
+  await writeFile(full, new Uint8Array(await file.arrayBuffer()));
+  return UPLOAD_URL_PREFIX + rel;
 }
 
-/** Best-effort removal of a stored object given its public URL. */
+/** Best-effort removal of a stored file given its public URL. */
 export async function deleteShopPhotoByUrl(url: string): Promise<void> {
-  const marker = `/storage/v1/object/public/${BUCKET}/`;
-  const idx = url.indexOf(marker);
-  if (idx === -1) return; // not a bucket URL we manage
-  const key = url.slice(idx + marker.length);
-  await client().storage.from(BUCKET).remove([key]);
+  const full = resolveUploadPath(url);
+  if (!full) return; // not a file we manage
+  await unlink(full).catch(() => {});
+}
+
+/**
+ * For next/og: inline a local upload as a data: URL (Satori can't fetch a
+ * relative path, and fetching our own origin from the server is fragile behind
+ * a proxy). External URLs are returned unchanged.
+ */
+export async function imageSrcForOg(url: string): Promise<string | undefined> {
+  const full = resolveUploadPath(url);
+  if (!full) return url;
+  const type = CONTENT_TYPES[path.extname(full).toLowerCase()];
+  if (!type) return undefined;
+  try {
+    const buf = await readFile(full);
+    return `data:${type};base64,${buf.toString("base64")}`;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Make a stored photo URL absolute (for JSON-LD / external consumers). */
+export function absoluteUrl(url: string, baseUrl: string): string {
+  return url.startsWith("/") ? `${baseUrl}${url}` : url;
 }

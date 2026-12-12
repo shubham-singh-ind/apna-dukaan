@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { absoluteUrl } from "@/lib/storage";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
 import { getBaseUrl } from "@/lib/base-url";
@@ -71,7 +72,8 @@ export default async function ShopDetailPage({ params }: { params: Params }) {
   const shop = await getShop(id);
   if (!shop) notFound();
 
-  const url = `${await getBaseUrl()}/shop/${shop.id}`;
+  const baseUrl = await getBaseUrl();
+  const url = `${baseUrl}/shop/${shop.id}`;
   const mapQuery =
     shop.lat != null && shop.lng != null
       ? `${shop.lat},${shop.lng}`
@@ -83,7 +85,7 @@ export default async function ShopDetailPage({ params }: { params: Params }) {
     "@type": "LocalBusiness",
     name: shop.name,
     description: shop.description ?? undefined,
-    image: shop.photos.length ? shop.photos.map((p) => p.url) : undefined,
+    image: shop.photos.length ? shop.photos.map((p) => absoluteUrl(p.url, baseUrl)) : undefined,
     url,
     telephone: shop.phone ?? undefined,
     address: {

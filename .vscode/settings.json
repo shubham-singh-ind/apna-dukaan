@@ -1,2 +1,6 @@
 {
+    "workbench.colorCustomizations": {
+        "statusBar.noFolderBackground": "#13322E",
+        "statusBar.noFolderForeground": "#FFFFFF"
+    }
 }

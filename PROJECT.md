@@ -277,12 +277,10 @@ POST   /admin/updates
 
 ## 8. Deployment
 
-- **Frontend:** Vercel
-- **Backend:** Railway / Render / Fly.io
-- **Database:** Supabase PostgreSQL
-- **Storage:** S3
-- **CDN:** Cloudflare
-- **CI/CD:** GitHub Actions
+- **Hosting:** Plesk (Node.js extension / Passenger), single Next.js app started by `server.js`
+- **Database:** MySQL (on the Plesk server)
+- **Storage:** local disk (`UPLOAD_DIR`), served at `/uploads/*`
+- See `PLESK.md` for the step-by-step deploy and the one-time Supabase import.
 
 ## 9. Security
 

@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { prisma } from "@/lib/db";
+import { imageSrcForOg } from "@/lib/storage";
 
 // Explicit OG image route at a fixed URL: /shop/{id}/og — referenced directly
 // from the shop page's metadata, so the absolute URL is fully under our control
@@ -26,7 +27,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const meta = shop
     ? `${shop.category.name} · ${shop.locality.name}, ${shop.locality.city}`
     : "Local neighbourhood shops";
-  const photo = shop?.photos[0]?.url;
+  const firstPhoto = shop?.photos[0]?.url;
+  const photo = firstPhoto ? await imageSrcForOg(firstPhoto) : undefined;
 
   return new ImageResponse(
     (

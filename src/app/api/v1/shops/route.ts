@@ -18,8 +18,8 @@ export async function GET(req: Request) {
       ...(q
         ? {
             OR: [
-              { name: { contains: q, mode: "insensitive" as const } },
-              { description: { contains: q, mode: "insensitive" as const } },
+              { name: { contains: q } },
+              { description: { contains: q } },
             ],
           }
         : {}),

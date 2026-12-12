@@ -4,7 +4,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
@@ -38,13 +38,13 @@ model Shop {
   name        String
   categoryId  String
   localityId  String
-  address     String
+  address     String   @db.VarChar(500)
   lat         Float?
   lng         Float?
   phone       String?
   whatsapp    String?
-  hours       String?
-  description String?
+  hours       String?  @db.VarChar(500)
+  description String?  @db.Text
   verified    Boolean  @default(false)
   isFeatured  Boolean  @default(false)
   isActive    Boolean  @default(true)
@@ -67,7 +67,7 @@ model Shop {
 model ShopPhoto {
   id     String @id @default(cuid())
   shopId String
-  url    String
+  url    String @db.VarChar(1000)
   sort   Int    @default(0)
 
   shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
@@ -80,8 +80,8 @@ model ShopPhoto {
 model StockUpdate {
   id        String    @id @default(cuid())
   shopId    String
-  text      String
-  imageUrl  String?
+  text      String    @db.Text
+  imageUrl  String?   @db.VarChar(1000)
   expiresAt DateTime?
 
   shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)

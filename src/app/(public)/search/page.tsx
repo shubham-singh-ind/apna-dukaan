@@ -15,8 +15,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
         where: {
           isActive: true,
           OR: [
-            { name: { contains: query, mode: "insensitive" } },
-            { description: { contains: query, mode: "insensitive" } },
+            { name: { contains: query } },
+            { description: { contains: query } },
           ],
         },
         include: {
