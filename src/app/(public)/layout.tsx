@@ -3,13 +3,13 @@ import { SearchIcon } from "@/components/icons";
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur">
+    <div className="flex min-h-screen flex-col bg-cream-50">
+      <header className="sticky top-0 z-10 border-b border-cream-200 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
           <Link href="/" className="flex items-center gap-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/brand/mark.png" alt="" width={32} height={32} className="h-8 w-8 object-contain" />
-            <span className="text-lg font-bold tracking-tight text-slate-900">Apna Dukaan</span>
+            <span className="text-lg font-extrabold tracking-tight text-brand-800">Apna Dukaan</span>
           </Link>
           <nav className="flex items-center gap-1 text-sm">
             <Link
@@ -31,7 +31,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">{children}</main>
 
-      <footer className="border-t border-slate-200 bg-white">
+      <footer className="border-t border-cream-200 bg-white">
         <div className="mx-auto flex max-w-5xl flex-col gap-1 px-4 py-6 text-sm text-slate-500">
           <div className="flex items-center gap-2 font-semibold text-slate-700">
             {/* eslint-disable-next-line @next/next/no-img-element */}

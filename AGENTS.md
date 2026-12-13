@@ -25,15 +25,20 @@ The companion Flutter app lives in a separate repo: `~/Documents/engineering/flu
 ## Where things are
 
 ```
-prisma/schema.prisma          data model (Category, Locality, Shop, ShopPhoto, StockUpdate, Owner, Admin; enum ShopStatus)
+prisma/schema.prisma          data model (Category, Locality, Shop, ShopPhoto, StockUpdate, Owner, ShopOwner, Admin; enum ShopStatus)
+                              ShopOwner = many owners per shop (Shop.ownerId is legacy, unused; see db:copy-shop-owners)
                               Category.iconUrl = uploaded PNG (`/uploads/categories/…`), null = built-in SVG
                               Shop.weeklyHours (Json), openNow/openNowSetAt (owner's Open/Closed today), hours = free-text note
 prisma/seed.ts                default admin + sample data
 prisma/export-from-supabase.ts, import-to-mysql.ts   one-time migration (done; keep for reference)
 server.js                     Plesk startup file
 src/lib/
-  shops.ts        PUBLIC_SHOP_WHERE (approved + active), owner-editable Zod schemas, checkShopRefs, withJsonNulls
+  shops.ts        PUBLIC_SHOP_WHERE (approved + active), owner-editable Zod schemas, checkShopRefs, withJsonNulls,
+                  ownedBy(ownerId), SHOP_OWNERS_INCLUDE / shopOwners / ownerNames
   geo-link.ts     parse "lat, lng" or a Google Maps link (pin `!3d!4d` first); map-link-resolver.ts follows short links (server)
+  search.ts       customer search: words × fields, built-in Hinglish groups + Category.keywords (admin), Hindi
+                  script, typo tolerance, ranking, open-now filter (searchShops → { shops, related })
+  shop-cards.ts   CARD_INCLUDE + toCardData (ShopCard data incl. open status) for public lists
   open-status.ts  weekly-hours schema + computeOpenStatus ("Open now" / "Likely open"…), India time, JSON-LD hours
   owner-auth.ts   owner JWT (aud "owner", ver=tokenVersion), requireOwner(req), publicOwner()
   owner-api.ts    ownerRoute()/publicOwnerRoute() wrappers (auth + CORS + errors), findOwnedShop, serializeOwnerShop
@@ -56,9 +61,9 @@ src/components/admin/         ui.tsx (shared look: btn/input classes, Card, Page
 
 - **Public queries must use `PUBLIC_SHOP_WHERE`.** It requires `status = APPROVED` and `isActive`. Never filter on `isActive` alone.
 - **Owner routes:** wrap handlers in `ownerRoute`/`publicOwnerRoute` and `export const OPTIONS = ownerPreflight`.
-  Load shops with `findOwnedShop`, which returns 404 for shops the owner doesn't own, and return them with `serializeOwnerShop`
+  Load shops with `findOwnedShop` (or filter with `ownedBy`), which returns 404 for shops the owner doesn't own, and return them with `serializeOwnerShop`
   (absolute photo URLs). Public routes the app also calls (`/categories`, `/localities`) use
-  `publicOwnerRoute` + `ownerPreflight` too, for CORS. Owners can't set `verified/isFeatured/isActive/status/ownerId`.
+  `publicOwnerRoute` + `ownerPreflight` too, for CORS. Owners can't set `verified/isFeatured/isActive/status` or the owner list.
 - **Status rules:** owner-created shop → `PENDING`. An owner editing a `REJECTED` shop → back to `PENDING`.
   Admin rejecting a shop requires `rejectedReason`.
 - **Signing owners out:** bump `Owner.tokenVersion`. Password change, admin reset and deactivation already do this.
@@ -77,6 +82,8 @@ src/components/admin/         ui.tsx (shared look: btn/input classes, Card, Page
   PNG, else the built-in SVG). APIs the app reads return `iconUrl` as an absolute URL.
 - **Brand:** `public/brand/mark.png` (pin mark, small sizes) and `public/brand/logo.png` (full round badge);
   favicons are `src/app/favicon.ico`, `icon.png`, `apple-icon.png`. Use the mark below ~64 px.
+- **Colours:** customer pages use Tailwind `brand` (maroon) and `cream`; the admin panel uses indigo. Don't mix.
+- Public lists render cards from `toCardData` (open status included); search goes through `searchShops`.
 - Public pages use plain server components, native `<img>` (no `next/image`) and inline SVG icons. Keep the JS tiny.
 
 ## Commands
@@ -85,6 +92,7 @@ src/components/admin/         ui.tsx (shared look: btn/input classes, Card, Page
 npm run dev | build | typecheck | lint
 npm run db:push          # apply schema (no migrations folder; db push is the workflow)
 npm run db:seed          # admin@apnadukaan.local / changeme123
+npm run db:seed-keywords # starter category search words: preview; add `-- --apply` to save (only adds words)
 ```
 
 Env vars are listed in [.env.example](.env.example): `DATABASE_URL`, `JWT_SECRET`, `UPLOAD_DIR`,

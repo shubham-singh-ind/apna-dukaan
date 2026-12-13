@@ -1,3 +1,4 @@
+import { SHOP_OWNERS_INCLUDE, shopOwners } from "@/lib/shops";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import ShopOwnerPanel from "@/components/admin/ShopOwnerPanel";
@@ -14,7 +15,7 @@ export default async function AdminApprovalsPage() {
     include: {
       category: { select: { name: true } },
       locality: { select: { name: true, city: true } },
-      owner: { select: { name: true, username: true } },
+      ...SHOP_OWNERS_INCLUDE,
       photos: { orderBy: { sort: "asc" }, take: 4, select: { id: true, url: true } },
       _count: { select: { photos: true } },
     },
@@ -90,20 +91,24 @@ export default async function AdminApprovalsPage() {
                 </div>
 
                 <div className="flex flex-col gap-4 border-t border-slate-100 bg-slate-50/70 p-5 md:border-l md:border-t-0">
-                  {s.owner ? (
-                    <div className="flex items-center gap-3">
-                      <Avatar name={s.owner.name} />
-                      <div className="min-w-0 text-sm">
-                        <p className="truncate font-medium text-slate-900">{s.owner.name}</p>
-                        <p className="truncate text-slate-500">@{s.owner.username}</p>
-                      </div>
+                  {s.owners.length > 0 ? (
+                    <div className="space-y-2">
+                      {shopOwners(s).map((o) => (
+                        <div key={o.id} className="flex items-center gap-3">
+                          <Avatar name={o.name} />
+                          <div className="min-w-0 text-sm">
+                            <p className="truncate font-medium text-slate-900">{o.name}</p>
+                            <p className="truncate text-slate-500">@{o.username}</p>
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   ) : (
                     <p className="text-sm text-slate-500">No owner account</p>
                   )}
                   <p className="text-xs text-slate-500">Submitted {formatDate(s.createdAt)}</p>
                   <div className="mt-auto">
-                    <ShopOwnerPanel shopId={s.id} status={s.status} rejectedReason={s.rejectedReason} ownerId={s.ownerId} owners={[]} compact />
+                    <ShopOwnerPanel shopId={s.id} status={s.status} rejectedReason={s.rejectedReason} compact />
                   </div>
                 </div>
               </div>

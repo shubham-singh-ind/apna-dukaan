@@ -20,8 +20,8 @@ const updateSchema = z.object({
   verified: z.boolean().optional(),
   isFeatured: z.boolean().optional(),
   isActive: z.boolean().optional(),
-  // Owner app: assignment + approval.
-  ownerId: z.string().min(1).nullable().optional(),
+  // Owner app: assignment (the full list of owner accounts; [] = none) + approval.
+  ownerIds: z.array(z.string().min(1)).max(20).optional(),
   status: z.enum(["PENDING", "APPROVED", "REJECTED"]).optional(),
   rejectedReason: z.string().trim().max(500).nullable().optional(),
 });
@@ -36,11 +36,20 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
       return error("Give a reason when rejecting — the owner sees it in the app.", 422);
     }
     if (data.status === "APPROVED" || data.status === "PENDING") data.rejectedReason = null;
-    if (data.ownerId) {
-      const owner = await prisma.owner.findUnique({ where: { id: data.ownerId }, select: { id: true } });
-      if (!owner) return error("Owner not found", 422);
+    const { ownerIds, ...fields } = data;
+    const ids = ownerIds ? [...new Set(ownerIds)] : undefined;
+    if (ids?.length) {
+      const found = await prisma.owner.count({ where: { id: { in: ids } } });
+      if (found !== ids.length) return error("Owner not found", 422);
     }
-    const shop = await prisma.shop.update({ where: { id }, data: withJsonNulls(data) });
+    const shop = await prisma.$transaction(async (tx) => {
+      const updated = await tx.shop.update({ where: { id }, data: withJsonNulls(fields) });
+      if (ids) {
+        await tx.shopOwner.deleteMany({ where: { shopId: id, ownerId: { notIn: ids } } });
+        await tx.shopOwner.createMany({ data: ids.map((ownerId) => ({ shopId: id, ownerId })), skipDuplicates: true });
+      }
+      return updated;
+    });
     return ok(shop);
   } catch (e) {
     return handleError(e);

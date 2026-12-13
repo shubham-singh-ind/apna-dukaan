@@ -5,6 +5,7 @@ import { error, handleError } from "@/lib/api";
 import { getBaseUrl } from "@/lib/base-url";
 import { OwnerAuthError, requireOwner } from "@/lib/owner-auth";
 import { absoluteUrl } from "@/lib/storage";
+import { ownedBy } from "@/lib/shops";
 
 // Shared plumbing for every /api/v1/owner/* route: CORS (for the Flutter web
 // build), owner auth, error → JSON mapping, ownership checks and the shop JSON shape.
@@ -99,7 +100,7 @@ type OwnerShopRow = Prisma.ShopGetPayload<{ include: typeof OWNER_SHOP_INCLUDE }
 /** Load a shop only if it belongs to `owner`; otherwise 404 (never 403). */
 export async function findOwnedShop(owner: Owner, shopId: string): Promise<OwnerShopRow> {
   const shop = await prisma.shop.findFirst({
-    where: { id: shopId, ownerId: owner.id },
+    where: { id: shopId, ...ownedBy(owner.id) },
     include: OWNER_SHOP_INCLUDE,
   });
   if (!shop) throw new NotFoundError("Shop not found");

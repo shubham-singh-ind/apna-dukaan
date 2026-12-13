@@ -11,6 +11,10 @@ export interface CatalogField {
   className?: string;
   /** Only shown when editing (e.g. slug, which is generated on create). */
   editOnly?: boolean;
+  /** Multi-line box on its own row (e.g. a category's search words). */
+  multiline?: boolean;
+  /** Small help text under a multiline box. */
+  help?: string;
 }
 
 export interface CatalogItem {
@@ -109,18 +113,33 @@ export default function CatalogManager({
                   if (await call(`${endpoint}/${item.id}`, "PUT", edit)) setEditId(null);
                 }}
               >
-                {fields.map((f) => (
-                  <input
-                    key={f.key}
-                    value={edit[f.key] ?? ""}
-                    onChange={(e) => setEdit({ ...edit, [f.key]: e.target.value })}
-                    placeholder={f.placeholder}
-                    aria-label={f.placeholder}
-                    className={cx(input, f.className ?? "min-w-40 flex-1")}
-                  />
-                ))}
-                <button disabled={busy} className={cx(btn.primary, btn.sm)}>Save</button>
-                <button type="button" onClick={() => setEditId(null)} className={cx(btn.ghost, btn.sm)}>Cancel</button>
+                {fields.map((f) =>
+                  f.multiline ? (
+                    <label key={f.key} className="order-1 basis-full">
+                      <span className="mb-1 block text-xs font-medium text-slate-600">{f.placeholder}</span>
+                      <textarea
+                        value={edit[f.key] ?? ""}
+                        onChange={(e) => setEdit({ ...edit, [f.key]: e.target.value })}
+                        rows={3}
+                        className={cx(input, "resize-y")}
+                      />
+                      {f.help && <span className="mt-1 block text-xs text-slate-500">{f.help}</span>}
+                    </label>
+                  ) : (
+                    <input
+                      key={f.key}
+                      value={edit[f.key] ?? ""}
+                      onChange={(e) => setEdit({ ...edit, [f.key]: e.target.value })}
+                      placeholder={f.placeholder}
+                      aria-label={f.placeholder}
+                      className={cx(input, f.className ?? "min-w-40 flex-1")}
+                    />
+                  ),
+                )}
+                <button disabled={busy} className={cx(btn.primary, btn.sm, "order-2")}>Save</button>
+                <button type="button" onClick={() => setEditId(null)} className={cx(btn.ghost, btn.sm, "order-2")}>
+                  Cancel
+                </button>
               </form>
             ) : (
               <div className="flex items-center gap-3">

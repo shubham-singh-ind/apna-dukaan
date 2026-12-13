@@ -1,12 +1,12 @@
 import { prisma } from "@/lib/db";
 import { ok, created, error } from "@/lib/api";
-import { ownerCreateShopSchema, checkShopRefs, withJsonNulls } from "@/lib/shops";
+import { ownerCreateShopSchema, checkShopRefs, ownedBy, withJsonNulls } from "@/lib/shops";
 import { OWNER_SHOP_INCLUDE, ownerPreflight, ownerRoute, serializeOwnerShop } from "@/lib/owner-api";
 
 // GET /api/v1/owner/shops → all of my shops (any status), newest first
 export const GET = ownerRoute(async ({ owner }) => {
   const shops = await prisma.shop.findMany({
-    where: { ownerId: owner.id },
+    where: ownedBy(owner.id),
     include: OWNER_SHOP_INCLUDE,
     orderBy: { createdAt: "desc" },
   });
@@ -20,7 +20,13 @@ export const POST = ownerRoute(async ({ req, owner }) => {
   if (refError) return error(refError, 422);
 
   const shop = await prisma.shop.create({
-    data: { ...withJsonNulls(data), ownerId: owner.id, status: "PENDING", verified: false, isFeatured: false },
+    data: {
+      ...withJsonNulls(data),
+      owners: { create: { ownerId: owner.id } },
+      status: "PENDING",
+      verified: false,
+      isFeatured: false,
+    },
     include: OWNER_SHOP_INCLUDE,
   });
   return created(await serializeOwnerShop(shop));

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { getAdminSession } from "@/lib/auth";
-import { PUBLIC_SHOP_WHERE } from "@/lib/shops";
+import { PUBLIC_SHOP_WHERE, SHOP_OWNERS_INCLUDE, ownerNames } from "@/lib/shops";
 import { Badge, Card, PageHeader, ShopStateBadge, Thumb, btn, cx, formatDate } from "@/components/admin/ui";
 import {
   AlertIcon,
@@ -35,7 +35,7 @@ export default async function AdminDashboard() {
         take: 4,
         include: {
           locality: { select: { name: true } },
-          owner: { select: { name: true } },
+          ...SHOP_OWNERS_INCLUDE,
           photos: { orderBy: { sort: "asc" }, take: 1, select: { url: true } },
         },
       }),
@@ -140,7 +140,7 @@ export default async function AdminDashboard() {
                       <p className="truncate text-sm font-medium text-slate-900">{s.name}</p>
                       <p className="truncate text-xs text-slate-500">
                         {s.locality.name}
-                        {s.owner ? ` · by ${s.owner.name}` : ""}
+                        {s.owners.length > 0 ? ` · by ${ownerNames(s)}` : ""}
                       </p>
                     </div>
                     <span className="text-xs text-slate-400">{formatDate(s.createdAt)}</span>

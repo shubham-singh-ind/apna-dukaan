@@ -82,7 +82,7 @@ export default function NearbyShops({
           <button
             onClick={locate}
             disabled={status === "loading"}
-            className="inline-flex items-center gap-2 rounded-full bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-700 disabled:opacity-60"
           >
             <MapPinIcon className="h-4 w-4" />
             {coords ? "Update my location" : "Show shops near me"}

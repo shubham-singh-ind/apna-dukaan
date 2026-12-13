@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { PUBLIC_SHOP_WHERE } from "@/lib/shops";
-import { type ShopCardData } from "@/components/ShopCard";
+import { CARD_INCLUDE, toCardData } from "@/lib/shop-cards";
 import NearbyShops from "@/components/NearbyShops";
 import { StoreIcon, ChevronRightIcon, CategoryIcon } from "@/components/icons";
 
@@ -27,11 +27,7 @@ export default async function ShopsPage({ searchParams }: { searchParams: Search
             }
           : {}),
       },
-      include: {
-        category: { select: { name: true } },
-        locality: { select: { name: true } },
-        photos: { orderBy: { sort: "asc" }, take: 1, select: { url: true } },
-      },
+      include: CARD_INCLUDE,
       orderBy: [{ isFeatured: "desc" }, { name: "asc" }],
     }),
     category ? prisma.category.findUnique({ where: { slug: category } }) : null,
@@ -67,12 +63,12 @@ export default async function ShopsPage({ searchParams }: { searchParams: Search
         <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-slate-300 py-16 text-center">
           <StoreIcon className="h-10 w-10 text-slate-300" />
           <p className="text-slate-500">No shops found here yet.</p>
-          <Link href="/" className="text-sm font-medium text-indigo-600 hover:text-indigo-700">
+          <Link href="/" className="text-sm font-medium text-brand-600 hover:text-brand-700">
             Back to home
           </Link>
         </div>
       ) : (
-        <NearbyShops shops={shops as ShopCardData[]} />
+        <NearbyShops shops={shops.map((s) => toCardData(s))} />
       )}
     </div>
   );

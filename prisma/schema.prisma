@@ -15,6 +15,8 @@ model Category {
   isActive Boolean @default(true)
   /// Uploaded PNG icon (`/uploads/categories/<uuid>.png`); null = built-in SVG icon by slug.
   iconUrl  String? @db.VarChar(500)
+  /// Extra words customers may search for this category, comma-separated ("dawai, दवाई, chemist"). See lib/search.ts.
+  keywords String? @db.Text
   shops    Shop[]
 
   createdAt DateTime @default(now())
@@ -58,15 +60,17 @@ model Shop {
   isFeatured   Boolean   @default(false)
   isActive     Boolean   @default(true)
 
-  // Owner app: who manages this shop, and whether an admin has approved it.
+  // Owner app: who manages this shop (`owners`, any number), and whether an admin has approved it.
   // Public site shows only status = APPROVED AND isActive (see lib/shops.ts).
+  // LEGACY single owner, no longer read or written. Kept only so `npm run db:copy-shop-owners` can copy it
+  // into ShopOwner after deploy; drop it in a later release.
   ownerId        String?
   status         ShopStatus @default(APPROVED)
   rejectedReason String?    @db.VarChar(500)
 
   category Category      @relation(fields: [categoryId], references: [id])
   locality Locality      @relation(fields: [localityId], references: [id])
-  owner    Owner?        @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  owners   ShopOwner[]
   photos   ShopPhoto[]
   updates  StockUpdate[]
 
@@ -125,10 +129,24 @@ model Owner {
   isActive     Boolean @default(true)
   // Embedded in the owner JWT as `ver`; bump it to sign the owner out everywhere.
   tokenVersion Int     @default(0)
-  shops        Shop[]
+  shops        ShopOwner[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+// Which owner accounts manage which shops (many-to-many). Every owner of a shop has the same rights in the app.
+model ShopOwner {
+  shopId  String
+  ownerId String
+
+  shop  Shop  @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  owner Owner @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@id([shopId, ownerId])
+  @@index([ownerId])
 }
 
 model Admin {

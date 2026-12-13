@@ -144,3 +144,13 @@ copy of the shop photos. Make sure scheduled backups are on.
 This release adds owner accounts and approval status to the schema. After pulling it:
 **Run script** `db:push`, then `build`, then **Restart App**. Existing shops keep `status = APPROVED`, so the
 site doesn't change. Create owner accounts under **Admin → Owners**.
+
+## Multiple owners per shop (Dec 2026)
+
+Take a database backup first. Then **Run script** `db:push`, then **`db:copy-shop-owners`** (once; it copies
+each shop's current owner into the new list and is safe to run again), then `build`, then **Restart App**.
+Owners see no shops between `db:push` and `db:copy-shop-owners`, so run them back to back.
+This release also adds category icons (`Category.iconUrl`) and category search words (`Category.keywords`),
+which the same `db:push` covers. For starter search words (Hinglish + Hindi): **Run script**
+`db:seed-keywords` (preview only, prints what each category would get), then run it with `-- --apply` to save
+(in Plesk's script box: `db:seed-keywords -- --apply`). Fine-tune them later in Admin → Categories.

@@ -1,3 +1,4 @@
+import { SHOP_OWNERS_INCLUDE, ownerNames, shopOwners } from "@/lib/shops";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { parseWeeklyHours } from "@/lib/open-status";
@@ -22,7 +23,7 @@ export default async function EditShopPage({
   const [shop, categories, localities, owners] = await Promise.all([
     prisma.shop.findUnique({
       where: { id },
-      include: { photos: { orderBy: { sort: "asc" } }, owner: { select: { name: true, username: true } } },
+      include: { photos: { orderBy: { sort: "asc" } }, ...SHOP_OWNERS_INCLUDE },
     }),
     prisma.category.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
     prisma.locality.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
@@ -45,7 +46,7 @@ export default async function EditShopPage({
             {shop.name} <ShopStateBadge status={shop.status} isActive={shop.isActive} />
           </span>
         }
-        description={`Added ${formatDate(shop.createdAt)} · last updated ${formatDate(shop.updatedAt)}${shop.owner ? ` · managed by ${shop.owner.name}` : ""}`}
+        description={`Added ${formatDate(shop.createdAt)} · last updated ${formatDate(shop.updatedAt)}${shop.owners.length > 0 ? ` · managed by ${ownerNames(shop)}` : ""}`}
         actions={
           isLive ? (
             <a href={`/shop/${shop.id}`} target="_blank" rel="noreferrer" className={btn.secondary}>
@@ -85,12 +86,12 @@ export default async function EditShopPage({
           />
         </div>
         <div className="space-y-6">
-          <Card title="Approval & owner">
+          <Card title="Approval & owners">
             <ShopOwnerPanel
               shopId={shop.id}
               status={shop.status}
               rejectedReason={shop.rejectedReason}
-              ownerId={shop.ownerId}
+              shopOwners={shopOwners(shop)}
               owners={owners}
             />
           </Card>

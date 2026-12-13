@@ -55,3 +55,30 @@ export async function checkShopRefs(data: { categoryId?: string; localityId?: st
   }
   return null;
 }
+
+// --- Owners (many per shop, through ShopOwner) -------------------------------------------------------
+/** Prisma include for a shop's owner accounts, oldest link first. */
+export const SHOP_OWNERS_INCLUDE = {
+  owners: {
+    orderBy: { createdAt: "asc" },
+    select: { owner: { select: { id: true, name: true, username: true } } },
+  },
+} satisfies Prisma.ShopInclude;
+
+type OwnerLinks = { owners: { owner: { id: string; name: string; username: string } }[] };
+
+/** The shop's owners as plain objects. */
+export function shopOwners(shop: OwnerLinks) {
+  return shop.owners.map((l) => l.owner);
+}
+
+/** "Ramesh", "Ramesh and Sita", "Ramesh, Sita and Arjun" — or "" when there is none. */
+export function ownerNames(shop: OwnerLinks): string {
+  const names = shop.owners.map((l) => l.owner.name);
+  return names.length <= 1 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+}
+
+/** Prisma `where` for shops managed by this owner. */
+export function ownedBy(ownerId: string) {
+  return { owners: { some: { ownerId } } } satisfies Prisma.ShopWhereInput;
+}

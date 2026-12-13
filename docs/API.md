@@ -77,7 +77,7 @@ OpenStatus = {
 | POST | `/admin/login` | `{ email, password }`, sets the cookie |
 | POST | `/admin/logout` | clears the cookie |
 | POST | `/admin/shops` | create (status APPROVED by default) |
-| PUT | `/admin/shops/{id}` | edit. Also `ownerId` (null to unassign), `status`, `rejectedReason` (required with REJECTED), `weeklyHours` (null clears) |
+| PUT | `/admin/shops/{id}` | edit. Also `ownerIds` (full list of owner accounts; `[]` = none), `status`, `rejectedReason` (required with REJECTED), `weeklyHours` (null clears) |
 | DELETE | `/admin/shops/{id}` | soft delete (`isActive=false`) |
 | GET, POST | `/admin/owners` | list (with shopCount) and create `{ name, username, password, phone? }`. 409 if the username is taken |
 | PUT | `/admin/owners/{id}` | `{ name?, phone?, isActive?, password? }`. A reset or deactivation signs the owner out |

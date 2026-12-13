@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
-import { PUBLIC_SHOP_WHERE } from "@/lib/shops";
+import { PUBLIC_SHOP_WHERE, SHOP_OWNERS_INCLUDE, ownerNames } from "@/lib/shops";
 import ShopRowActions from "@/components/admin/ShopRowActions";
 import { Badge, EmptyState, PageHeader, ShopStateBadge, Thumb, btn, cx, formatDate, input } from "@/components/admin/ui";
 import { BadgeCheckIcon, PlusIcon, SearchIcon, StoreIcon } from "@/components/admin/icons";
@@ -42,7 +42,7 @@ export default async function AdminShopsPage({ searchParams }: { searchParams: S
       include: {
         category: { select: { name: true } },
         locality: { select: { name: true } },
-        owner: { select: { name: true } },
+        ...SHOP_OWNERS_INCLUDE,
         photos: { orderBy: { sort: "asc" }, take: 1, select: { url: true } },
       },
       orderBy: { createdAt: "desc" },
@@ -152,7 +152,12 @@ export default async function AdminShopsPage({ searchParams }: { searchParams: S
                     </div>
                     <p className="truncate text-sm text-slate-500">
                       {s.category.name} · {s.locality.name}
-                      {s.owner && <span className="text-slate-400"> · Owner: {s.owner.name}</span>}
+                      {s.owners.length > 0 && (
+                        <span className="text-slate-400">
+                          {" "}
+                          · Owner{s.owners.length > 1 ? "s" : ""}: {ownerNames(s)}
+                        </span>
+                      )}
                     </p>
                     <div className="mt-1 sm:hidden">
                       <ShopStateBadge status={s.status} isActive={s.isActive} />

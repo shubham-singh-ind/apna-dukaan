@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminOwnersPage() {
   const owners = await prisma.owner.findMany({
     orderBy: [{ isActive: "desc" }, { name: "asc" }],
-    include: { shops: { select: { id: true, name: true }, orderBy: { name: "asc" } } },
+    include: { shops: { select: { shop: { select: { id: true, name: true } } }, orderBy: { shop: { name: "asc" } } } },
   });
   const active = owners.filter((o) => o.isActive).length;
 
@@ -24,7 +24,7 @@ export default async function AdminOwnersPage() {
           username: o.username,
           phone: o.phone,
           isActive: o.isActive,
-          shops: o.shops,
+          shops: o.shops.map((l) => l.shop),
         }))}
       />
     </div>

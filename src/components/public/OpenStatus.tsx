@@ -52,7 +52,7 @@ export function WeeklyHoursCard({ hours, note }: { hours: WeeklyHours; note: str
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-4">
       <h2 className="mb-3 flex items-center gap-2 font-semibold text-slate-900">
-        <ClockIcon className="h-5 w-5 text-indigo-600" />
+        <ClockIcon className="h-5 w-5 text-brand-600" />
         Opening hours
       </h2>
       <dl className="divide-y divide-slate-100 text-sm">
@@ -62,11 +62,11 @@ export function WeeklyHoursCard({ hours, note }: { hours: WeeklyHours; note: str
           return (
             <div
               key={d}
-              className={`flex justify-between gap-4 py-2 ${isToday ? "-mx-2 rounded-lg bg-indigo-50 px-2 font-semibold text-indigo-900" : ""}`}
+              className={`flex justify-between gap-4 py-2 ${isToday ? "-mx-2 rounded-lg bg-brand-50 px-2 font-semibold text-brand-900" : ""}`}
             >
               <dt>
                 {DAY_LABELS[d]}
-                {isToday && <span className="ml-2 text-xs font-medium text-indigo-600">Today</span>}
+                {isToday && <span className="ml-2 text-xs font-medium text-brand-600">Today</span>}
               </dt>
               <dd className={`text-right ${closed ? "text-slate-400" : isToday ? "" : "text-slate-700"}`}>
                 {/* one slot per line so a lunch break doesn't wrap mid-range */}

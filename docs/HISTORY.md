@@ -3,6 +3,58 @@
 The newest entry comes first. Each entry records what changed, why, and anything a future agent needs to know.
 Keep entries short and link to files rather than pasting code.
 
+## 2026-12-13 — Category search words (admin), Hindi script and typos in search
+
+- `Category.keywords` (Text, comma-separated; **needs `db:push`**). Admin → Categories → edit (pencil) has a
+  **Search words** box; saved tidied (`parseKeywords`: trimmed, lowercased, de-duplicated). The row shows them.
+- [lib/search.ts](../src/lib/search.ts): each category is a word group (name + slug + search words) next to the
+  built-in Hinglish groups. A query word in a category's group also finds **all shops of that category**
+  (`categoryId in …`), even if no text matches.
+- Hindi script works: text is NFC-normalised, the nukta is dropped (सब्ज़ी = सब्जी), and vowel signs are kept
+  (the old cleanup regex removed them, so Devanagari queries broke).
+- Typos: a word not in any list is matched to list words within 1 edit (4–6 letters) or 2 (7+); never against
+  shop names. "kiraana" → Grocery, "aushadi" → aushadhi, "mitai" → mithai.
+- `searchShops` now returns `{ shops, related }`; "Also searched" shows the category and related words.
+- Checked: words saved from the admin UI; दवाई / aushadi / parchun / किराना found the right shops.
+- **Starter words:** `npm run db:seed-keywords` previews, `-- --apply` saves
+  ([seed-category-keywords.ts](../prisma/seed-category-keywords.ts)). Categories are matched to 19 presets by
+  name/slug regex (a category can match several, e.g. "Mobile & Electronics"); words are only added, never
+  removed; re-running changes nothing; unmatched categories are listed. Helpers moved to `lib/keywords.ts`
+  (no imports) so the script stays light.
+
+## 2026-12-13 — Customer site: brand colours, new home, friendlier search
+
+- **Colours:** Tailwind `brand` (maroon, logo #82021B = `brand-700`) and `cream` (#FDF4E3 = `cream-100`) in
+  [tailwind.config.ts](../tailwind.config.ts), chosen by the project owner to match the logo. Public pages use
+  them; the admin panel stays indigo.
+- **Home** ([page.tsx](../src/app/(public)/page.tsx)): cream hero with the badge, one search box (datalist
+  suggestions of categories/areas), quick links Open now / Near me / All shops; category tiles (4 across on a
+  phone, uploaded icons); "Open right now" (up to 4, owner-confirmed first, not featured); Featured; areas; three
+  "why use it" points. No photo, by choice (fast on cheap phones).
+- **Search** ([lib/search.ts](../src/lib/search.ts), [search/page.tsx](../src/app/(public)/search/page.tsx)):
+  - every word must match name, category, area, address or description (so "kirana model town" works);
+  - Hinglish/related words: "dawai" → medical/chemist/pharmacy, "mithai" → sweets, "sabzi", "kapda"…
+    (`SYNONYM_GROUPS`); the page says "Also searched: …";
+  - ranked: name > category > area > address/description; the word as typed counts 1.5× a related word;
+  - filters as links (zero JS): Open now, category chips, area chips, Clear all; `?near=1` locates and sorts
+    nearest first; empty search = browse all; no results → suggestions.
+- **Cards** ([ShopCard](../src/components/ShopCard.tsx)) show the open status ("Open now", "Likely closed"…),
+  computed on the server by `toCardData` ([lib/shop-cards.ts](../src/lib/shop-cards.ts)), and the category icon.
+  Fixed: a tall photo made its card taller (the image grew its aspect-ratio box); it's now absolutely positioned.
+
+## 2026-12-13 — Multiple owners per shop
+
+- New `ShopOwner` join table (`@@id([shopId, ownerId])`, cascades). `Shop.owners` / `Owner.shops` are the links.
+- **Deploy:** `npm run db:push` (additive), then **`npm run db:copy-shop-owners`** once: it copies the legacy
+  `Shop.ownerId` into ShopOwner (`INSERT IGNORE`, safe to re-run). Until it runs, owners see no shops.
+  `Shop.ownerId` is kept but no longer read or written; drop it in a later release.
+- Owner API: shops are found with `ownedBy(owner.id)` (`lib/shops.ts`); a shop an owner creates is linked to them.
+  Every owner of a shop has the same rights. Response shapes are unchanged, so the app needs no update.
+- Admin: `PUT /admin/shops/{id}` takes `ownerIds` (the full list; `[]` = none) instead of `ownerId`. The shop
+  edit page lists owners with Remove and an "Add an owner" picker; lists show "Owners: A and B".
+- Checked on a copy of the old data: the copy kept the existing link; adding a second owner showed the shop in
+  their app; removing an owner gave them 404; unknown ids → 422.
+
 ## 2026-12-13 — Admin: one "Map location" box; shop photos keep their top
 
 - **Location:** the admin shop form's Latitude/Longitude inputs are now one box,

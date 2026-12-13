@@ -15,6 +15,7 @@ type Category = {
   slug: string;
   isActive: boolean;
   iconUrl: string | null;
+  keywords: string;
   shops: number;
 };
 
@@ -40,9 +41,21 @@ export default function CategoryManager({ categories }: { categories: Category[]
       fields={[
         { key: "name", placeholder: "Category name" },
         { key: "slug", placeholder: "slug", editOnly: true, className: "w-40" },
+        {
+          key: "keywords",
+          placeholder: "Search words",
+          editOnly: true,
+          multiline: true,
+          help: "Other words people type for this kind of shop, separated by commas. Hindi script works too, e.g. dawai, दवाई, chemist. Small typos are forgiven.",
+        },
       ]}
       title={(c) => String(c.name)}
-      subtitle={(c) => `/${c.slug}`}
+      subtitle={(c) => {
+        const words = String(c.keywords ?? "").split(",").map((w) => w.trim()).filter(Boolean);
+        if (words.length === 0) return `/${c.slug} · no search words yet`;
+        const shown = words.slice(0, 6).join(", ");
+        return `/${c.slug} · ${shown}${words.length > 6 ? ` +${words.length - 6} more` : ""}`;
+      }}
       lead={(c, setError) => (
         <IconCell
           key={`${c.id}:${c.iconUrl ?? ""}`}

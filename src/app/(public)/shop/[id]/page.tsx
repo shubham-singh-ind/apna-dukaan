@@ -122,7 +122,7 @@ export default async function ShopDetailPage({ params }: { params: Params }) {
         <div className="flex items-start gap-2">
           <h1 className="text-2xl font-bold text-slate-900">{shop.name}</h1>
           {shop.verified && (
-            <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700">
+            <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700">
               <BadgeCheckIcon className="h-4 w-4" />
               Verified
             </span>
@@ -219,7 +219,7 @@ export default async function ShopDetailPage({ params }: { params: Params }) {
 
       <dl className="grid grid-cols-1 gap-4 rounded-2xl border border-slate-200 bg-white p-4 text-sm sm:grid-cols-2">
         <div className="flex gap-3">
-          <MapPinIcon className="h-5 w-5 flex-none text-indigo-600" />
+          <MapPinIcon className="h-5 w-5 flex-none text-brand-600" />
           <div>
             <dt className="text-slate-500">Address</dt>
             <dd className="text-slate-900">{shop.address}</dd>
@@ -227,7 +227,7 @@ export default async function ShopDetailPage({ params }: { params: Params }) {
         </div>
         {shop.hours && !weeklyHours && (
           <div className="flex gap-3">
-            <ClockIcon className="h-5 w-5 flex-none text-indigo-600" />
+            <ClockIcon className="h-5 w-5 flex-none text-brand-600" />
             <div>
               <dt className="text-slate-500">Timings</dt>
               <dd className="text-slate-900">{shop.hours}</dd>
@@ -236,11 +236,11 @@ export default async function ShopDetailPage({ params }: { params: Params }) {
         )}
         {shop.phone && (
           <div className="flex gap-3">
-            <PhoneIcon className="h-5 w-5 flex-none text-indigo-600" />
+            <PhoneIcon className="h-5 w-5 flex-none text-brand-600" />
             <div>
               <dt className="text-slate-500">Phone</dt>
               <dd>
-                <a href={`tel:${digits(shop.phone)}`} className="text-indigo-600">
+                <a href={`tel:${digits(shop.phone)}`} className="text-brand-600">
                   {shop.phone}
                 </a>
               </dd>
@@ -249,11 +249,11 @@ export default async function ShopDetailPage({ params }: { params: Params }) {
         )}
         {shop.whatsapp && (
           <div className="flex gap-3">
-            <MessageIcon className="h-5 w-5 flex-none text-indigo-600" />
+            <MessageIcon className="h-5 w-5 flex-none text-brand-600" />
             <div>
               <dt className="text-slate-500">WhatsApp</dt>
               <dd>
-                <a href={`https://wa.me/${digits(shop.whatsapp)}`} className="text-indigo-600">
+                <a href={`https://wa.me/${digits(shop.whatsapp)}`} className="text-brand-600">
                   {shop.whatsapp}
                 </a>
               </dd>
@@ -267,7 +267,7 @@ export default async function ShopDetailPage({ params }: { params: Params }) {
       {/* Map: keyless embed, lazy-loaded so it never blocks first paint */}
       <section className="space-y-2">
         <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900">
-          <MapPinIcon className="h-5 w-5 text-indigo-600" />
+          <MapPinIcon className="h-5 w-5 text-brand-600" />
           Location
         </h2>
         <iframe
@@ -281,7 +281,7 @@ export default async function ShopDetailPage({ params }: { params: Params }) {
           href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-indigo-600 hover:text-indigo-700"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-600 hover:text-brand-700"
         >
           <NavigationIcon className="h-4 w-4" />
           Open in Google Maps
