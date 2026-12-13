@@ -36,6 +36,7 @@ src/lib/
   owner-auth.ts   owner JWT (aud "owner", ver=tokenVersion), requireOwner(req), publicOwner()
   owner-api.ts    ownerRoute()/publicOwnerRoute() wrappers (auth + CORS + errors), findOwnedShop, serializeOwnerShop
   auth.ts         admin cookie JWT (rejects tokens that have an aud), requireAdmin()
+  compress-image.ts  browser-only: shrink photos before upload (1280 px, JPEG 75, no EXIF), formatBytes
   storage.ts      disk uploads, resolveUploadPath (traversal-safe), imageSrcForOg, absoluteUrl
   rate-limit.ts   in-memory limiter (single process)
   api.ts          ok/created/error/handleError: { data } | { error: { message, details } }

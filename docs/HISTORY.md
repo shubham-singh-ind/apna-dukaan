@@ -3,6 +3,17 @@
 The newest entry comes first. Each entry records what changed, why, and anything a future agent needs to know.
 Keep entries short and link to files rather than pasting code.
 
+## 2026-12-13 — Admin: photos made smaller before upload
+
+- [lib/compress-image.ts](../src/lib/compress-image.ts) (browser-only) shrinks each photo before upload: longest
+  side at most 1280 px, JPEG quality 75, camera rotation applied, transparency → white, no EXIF/GPS. Same settings
+  as the owner app's `PhotoCompressor`.
+- [PhotoManager](../src/components/admin/PhotoManager.tsx) shows the compressed photos as previews with their size
+  while they upload (Waiting / uploading / failed with ✕ to remove), and a summary ("Made smaller for faster
+  upload: 7.6 MB → 120 KB"). Big phone photos over 4 MB now upload, because they're compressed first.
+- Server limits are unchanged (4 MB, jpeg/png/webp).
+- Checked in Chrome: a 7.8 MB 6016×6016 photo was stored as a 1280×1280 JPEG of about 60 KB.
+
 ## 2026-12-13 — `openStatus.next` for the app's Hindi
 
 - `OpenStatus` gains `next: { kind, offset, day, time }`, the data behind `detail`, so the owner app can show it
