@@ -52,7 +52,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
             alt=""
             width={1200}
             height={630}
-            style={{ position: "absolute", inset: 0, width: 1200, height: 630, objectFit: "cover" }}
+            style={{ position: "absolute", inset: 0, width: 1200, height: 630, objectFit: "cover", objectPosition: "top" }}
           />
         )}
         <div

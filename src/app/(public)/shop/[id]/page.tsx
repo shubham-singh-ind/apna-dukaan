@@ -144,19 +144,29 @@ export default async function ShopDetailPage({ params }: { params: Params }) {
       </header>
 
       {/* Photos: hero eager for LCP, rest lazy. Fixed aspect ratio avoids layout
-          shift. Native lazy-loading ships no JavaScript. */}
+          shift. Native lazy-loading ships no JavaScript.
+          The hero shows the whole photo (nothing cropped, never stretched); a blurred copy of the same file
+          (one download) fills the space around it. Thumbnails crop from the bottom to keep the name board. */}
       {shop.photos.length > 0 && (
         <div className="space-y-3">
-          <img
-            src={shop.photos[0].url}
-            alt={shop.name}
-            width={1200}
-            height={800}
-            fetchPriority="high"
-            decoding="async"
-            className="w-full rounded-lg border object-cover"
-            style={{ aspectRatio: "3 / 2" }}
-          />
+          <div className="relative overflow-hidden rounded-lg border bg-slate-200" style={{ aspectRatio: "3 / 2" }}>
+            <img
+              src={shop.photos[0].url}
+              alt=""
+              aria-hidden="true"
+              decoding="async"
+              className="absolute inset-0 h-full w-full scale-110 object-cover opacity-70 blur-2xl"
+            />
+            <img
+              src={shop.photos[0].url}
+              alt={shop.name}
+              width={1200}
+              height={800}
+              fetchPriority="high"
+              decoding="async"
+              className="relative h-full w-full object-contain"
+            />
+          </div>
           {shop.photos.length > 1 && (
             <div className="grid grid-cols-4 gap-2">
               {shop.photos.slice(1).map((p) => (
@@ -168,7 +178,7 @@ export default async function ShopDetailPage({ params }: { params: Params }) {
                   height={300}
                   loading="lazy"
                   decoding="async"
-                  className="w-full rounded border object-cover"
+                  className="w-full rounded border object-cover object-top"
                   style={{ aspectRatio: "1 / 1" }}
                 />
               ))}

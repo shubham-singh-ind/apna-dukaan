@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Alert, Card, btn, cx, hint, input, label } from "./ui";
-import { CheckIcon, ExternalLinkIcon } from "./icons";
+import { Alert, Card, btn, cx, input, label } from "./ui";
+import { CheckIcon } from "./icons";
 import WeeklyHoursEditor from "./WeeklyHoursEditor";
+import LocationField from "./LocationField";
 import type { WeeklyHours } from "@/lib/open-status";
 
 interface Option {
@@ -55,8 +56,6 @@ export default function ShopForm({ categories, localities, shop }: Props) {
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [saved, setSaved] = useState(false);
-  const [lat, setLat] = useState(shop?.lat?.toString() ?? "");
-  const [lng, setLng] = useState(shop?.lng?.toString() ?? "");
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -120,7 +119,6 @@ export default function ShopForm({ categories, localities, shop }: Props) {
   const err = (k: keyof ShopValues) =>
     fieldErrors[k]?.[0] ? <p className="mt-1 text-xs text-red-600">{fieldErrors[k]![0]}</p> : null;
   const inputCls = (k: keyof ShopValues) => cx(input, fieldErrors[k] && "border-red-400 focus:border-red-500 focus:ring-red-500/20");
-  const hasPoint = lat.trim() !== "" && lng.trim() !== "" && !isNaN(Number(lat)) && !isNaN(Number(lng));
 
   return (
     <form
@@ -210,34 +208,10 @@ export default function ShopForm({ categories, localities, shop }: Props) {
             <input id="address" name="address" className={inputCls("address")} defaultValue={shop?.address} required placeholder="Shop no., street, landmark" />
             {err("address")}
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label className={label} htmlFor="lat">Latitude</label>
-              <input id="lat" name="lat" type="number" step="any" className={inputCls("lat")} value={lat} onChange={(e) => setLat(e.target.value)} placeholder="28.6139" />
-              {err("lat")}
-            </div>
-            <div>
-              <label className={label} htmlFor="lng">Longitude</label>
-              <input id="lng" name="lng" type="number" step="any" className={inputCls("lng")} value={lng} onChange={(e) => setLng(e.target.value)} placeholder="77.2090" />
-              {err("lng")}
-            </div>
-          </div>
-          <p className={hint}>
-            Tip: in Google Maps, right-click the shop and click the coordinates to copy them.
-            {hasPoint && (
-              <>
-                {" "}
-                <a
-                  href={`https://www.google.com/maps?q=${lat},${lng}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 font-medium text-indigo-600 hover:underline"
-                >
-                  Check on map <ExternalLinkIcon className="h-3 w-3" />
-                </a>
-              </>
-            )}
-          </p>
+          <LocationField
+            initial={shop?.lat != null && shop?.lng != null ? { lat: shop.lat, lng: shop.lng } : null}
+            serverError={fieldErrors.lat?.[0] ?? fieldErrors.lng?.[0]}
+          />
         </div>
       </Card>
 

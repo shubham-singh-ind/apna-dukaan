@@ -3,6 +3,23 @@
 The newest entry comes first. Each entry records what changed, why, and anything a future agent needs to know.
 Keep entries short and link to files rather than pasting code.
 
+## 2026-12-13 — Admin: one "Map location" box; shop photos keep their top
+
+- **Location:** the admin shop form's Latitude/Longitude inputs are now one box,
+  [LocationField](../src/components/admin/LocationField.tsx). It takes "lat, lng" (comma or space, also
+  `28.6° N, 77.2° E`) or a Google Maps link, and submits hidden `lat`/`lng` as before (API unchanged).
+  - Links are parsed by [lib/geo-link.ts](../src/lib/geo-link.ts): place pin `!3d…!4d…` first, then `?q=`/`query=`/
+    `ll=`/`destination=`, `/place|search|dir/lat,lng`, then `@lat,lng` (the map centre).
+  - Short share links (`maps.app.goo.gl/…`) go to `POST /api/v1/admin/map-link`
+    ([map-link-resolver.ts](../src/lib/map-link-resolver.ts)), which follows redirects through Google hosts only
+    (6 hops, 8 s) and reads coordinates from the redirect URLs. **It never reads the page**: without JS, Google's
+    page centre is the server's own location (a link to India Gate gave Indore). No coordinates → a clear error.
+  - Unreadable text or an unresolved link blocks Save (input validity).
+  - Not yet tried with a real `maps.app.goo.gl` link (none to hand); long links and the error paths were checked.
+- **Photos:** shop cards and gallery thumbnails crop from the bottom (`object-top`) because the shop's name board is
+  usually at the top; the shop page's main photo shows the whole image (`object-contain`) over a blurred copy of
+  itself (same URL, one download). The OG image is anchored to the top too.
+
 ## 2026-12-13 — Brand logo and favicon
 
 - From the project owner's round badge ("Apna Dukaan Local Shop Finder.png", 1254 px, transparent corners).

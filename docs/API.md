@@ -84,4 +84,5 @@ OpenStatus = {
 | POST | `/admin/photos`, DELETE `/admin/photos/{id}` | shop photos (multipart `shopId`, `file`) |
 | PUT | `/admin/photos/order` | `{ shopId, ids }`: every photo of the shop exactly once, first = cover; else 422 |
 | `/admin/categories[/{id}]`, `/admin/localities[/{id}]`, `/admin/updates` | | CRUD |
+| POST | `/admin/map-link` | `{ url }` Google Maps link (incl. `maps.app.goo.gl` short links) → `{ lat, lng }`. Follows redirects through Google hosts only; 422 with a message when the link has no exact location |
 | POST, DELETE | `/admin/categories/{id}/icon` | POST multipart `file` (png/webp/jpeg, max 1 MB; the admin UI sends a 256 px PNG) sets `iconUrl` and deletes the old file; DELETE goes back to the built-in icon |

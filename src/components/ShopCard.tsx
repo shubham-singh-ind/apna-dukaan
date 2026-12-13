@@ -38,7 +38,8 @@ export default function ShopCard({
             alt={shop.name}
             loading="lazy"
             decoding="async"
-            className="h-full w-full object-cover"
+            // Crop from the bottom: the shop's name board is usually at the top of the photo.
+            className="h-full w-full object-cover object-top"
           />
         ) : (
           <div className="flex h-full items-center justify-center text-slate-300">

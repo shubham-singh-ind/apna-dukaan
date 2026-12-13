@@ -33,6 +33,7 @@ prisma/export-from-supabase.ts, import-to-mysql.ts   one-time migration (done; k
 server.js                     Plesk startup file
 src/lib/
   shops.ts        PUBLIC_SHOP_WHERE (approved + active), owner-editable Zod schemas, checkShopRefs, withJsonNulls
+  geo-link.ts     parse "lat, lng" or a Google Maps link (pin `!3d!4d` first); map-link-resolver.ts follows short links (server)
   open-status.ts  weekly-hours schema + computeOpenStatus ("Open now" / "Likely open"…), India time, JSON-LD hours
   owner-auth.ts   owner JWT (aud "owner", ver=tokenVersion), requireOwner(req), publicOwner()
   owner-api.ts    ownerRoute()/publicOwnerRoute() wrappers (auth + CORS + errors), findOwnedShop, serializeOwnerShop
@@ -47,7 +48,7 @@ src/app/admin/(protected)/    admin pages (layout runs requireAdmin): shops, app
 src/app/api/v1/               public routes; admin/* (cookie); owner/* (Bearer)
 src/components/public/        OpenStatus.tsx (status pill + weekly hours card for /shop/[id])
 src/components/admin/         ui.tsx (shared look: btn/input classes, Card, PageHeader, Badge, ShopStateBadge, …),
-                              icons.tsx, AdminNav (sidebar + mobile drawer + sign-out), ShopForm, WeeklyHoursEditor, PhotoManager,
+                              icons.tsx, AdminNav (sidebar + mobile drawer + sign-out), ShopForm, LocationField (lat/lng or map link), WeeklyHoursEditor, PhotoManager,
                               ShopOwnerPanel, OwnerManager, CatalogManager (categories + localities; CategoryManager adds icon upload), …
 ```
 
