@@ -2,6 +2,8 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { ok, error, handleError } from "@/lib/api";
 import { getAdminSession } from "@/lib/auth";
+import { withJsonNulls } from "@/lib/shops";
+import { weeklyHoursSchema } from "@/lib/open-status";
 
 const updateSchema = z.object({
   name: z.string().min(1).optional(),
@@ -13,6 +15,7 @@ const updateSchema = z.object({
   phone: z.string().nullable().optional(),
   whatsapp: z.string().nullable().optional(),
   hours: z.string().nullable().optional(),
+  weeklyHours: weeklyHoursSchema.nullable().optional(),
   description: z.string().nullable().optional(),
   verified: z.boolean().optional(),
   isFeatured: z.boolean().optional(),
@@ -37,7 +40,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
       const owner = await prisma.owner.findUnique({ where: { id: data.ownerId }, select: { id: true } });
       if (!owner) return error("Owner not found", 422);
     }
-    const shop = await prisma.shop.update({ where: { id }, data });
+    const shop = await prisma.shop.update({ where: { id }, data: withJsonNulls(data) });
     return ok(shop);
   } catch (e) {
     return handleError(e);

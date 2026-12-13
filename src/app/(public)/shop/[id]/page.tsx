@@ -4,6 +4,8 @@ import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
 import { PUBLIC_SHOP_WHERE } from "@/lib/shops";
 import { getBaseUrl } from "@/lib/base-url";
+import { computeOpenStatus, openingHoursSpecification, parseWeeklyHours } from "@/lib/open-status";
+import { OpenStatusBadge, WeeklyHoursCard } from "@/components/public/OpenStatus";
 import {
   PhoneIcon,
   MessageIcon,
@@ -75,6 +77,9 @@ export default async function ShopDetailPage({ params }: { params: Params }) {
 
   const baseUrl = await getBaseUrl();
   const url = `${baseUrl}/shop/${shop.id}`;
+  // Computed per request (this page is dynamic), so it always reflects "now".
+  const openStatus = computeOpenStatus(shop);
+  const weeklyHours = parseWeeklyHours(shop.weeklyHours);
   const mapQuery =
     shop.lat != null && shop.lng != null
       ? `${shop.lat},${shop.lng}`
@@ -101,7 +106,7 @@ export default async function ShopDetailPage({ params }: { params: Params }) {
       shop.lat != null && shop.lng != null
         ? { "@type": "GeoCoordinates", latitude: shop.lat, longitude: shop.lng }
         : undefined,
-    openingHours: shop.hours ?? undefined,
+    openingHoursSpecification: openingHoursSpecification(shop.weeklyHours),
   };
 
   return (
@@ -131,6 +136,7 @@ export default async function ShopDetailPage({ params }: { params: Params }) {
             {shop.locality.name}, {shop.locality.city}
           </span>
         </p>
+        {openStatus && <OpenStatusBadge status={openStatus} />}
       </header>
 
       {/* Photos: hero eager for LCP, rest lazy. Fixed aspect ratio avoids layout
@@ -205,7 +211,7 @@ export default async function ShopDetailPage({ params }: { params: Params }) {
             <dd className="text-slate-900">{shop.address}</dd>
           </div>
         </div>
-        {shop.hours && (
+        {shop.hours && !weeklyHours && (
           <div className="flex gap-3">
             <ClockIcon className="h-5 w-5 flex-none text-indigo-600" />
             <div>
@@ -241,6 +247,8 @@ export default async function ShopDetailPage({ params }: { params: Params }) {
           </div>
         )}
       </dl>
+
+      {weeklyHours && <WeeklyHoursCard hours={weeklyHours} note={shop.hours} />}
 
       {/* Map: keyless embed, lazy-loaded so it never blocks first paint */}
       <section className="space-y-2">

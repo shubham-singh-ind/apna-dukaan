@@ -1,4 +1,5 @@
 import type { Owner, Prisma } from "@prisma/client";
+import { computeOpenStatus, manualStatusToday, parseWeeklyHours } from "@/lib/open-status";
 import { prisma } from "@/lib/db";
 import { error, handleError } from "@/lib/api";
 import { getBaseUrl } from "@/lib/base-url";
@@ -119,6 +120,11 @@ export async function serializeOwnerShop(shop: OwnerShopRow) {
     phone: shop.phone,
     whatsapp: shop.whatsapp,
     hours: shop.hours,
+    weeklyHours: parseWeeklyHours(shop.weeklyHours),
+    // The owner's manual status only while it still counts (today, India time).
+    openNow: manualStatusToday(shop),
+    openNowSetAt: shop.openNowSetAt,
+    openStatus: computeOpenStatus(shop),
     status: shop.status,
     rejectedReason: shop.rejectedReason,
     isActive: shop.isActive,

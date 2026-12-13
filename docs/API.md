@@ -9,8 +9,8 @@ Only shops with `status = APPROVED` and `isActive = true` are returned.
 
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/shops?q=&category=<slug>&locality=<id>&page=&pageSize=` | → `{ shops, page, pageSize, total }`, max pageSize 50 |
-| GET | `/shops/{id}` | with photos and non-expired stock updates |
+| GET | `/shops?q=&category=<slug>&locality=<id>&page=&pageSize=` | → `{ shops, page, pageSize, total }`, max pageSize 50. Each shop has `openStatus` |
+| GET | `/shops/{id}` | with photos, non-expired stock updates and `openStatus` |
 | GET | `/categories` | active only; CORS like owner routes |
 | GET | `/localities` | active only; CORS like owner routes |
 | GET | `/api/health` | `{ status: "ok" }` |
@@ -34,7 +34,10 @@ CORS: origins in `APP_ALLOWED_ORIGINS`, plus any `http://localhost:*` outside pr
 | DELETE | `/owner/shops/{id}/photos/{photoId}` | – | `{ id }` |
 | PUT | `/owner/shops/{id}/photos/order` | `{ ids: string[] }`, every photo exactly once; the first is the cover | `OwnerShop` |
 
-Use the public `/categories` and `/localities` for pickers.
+| PUT | `/owner/shops/{id}/open-status` | `{ open: true \| false \| null }`. `null` = go back to the usual hours | `OwnerShop`. Doesn't change `status` |
+
+Use the public `/categories` and `/localities` for pickers. Create/PATCH also take `weeklyHours` (`WeeklyHours`, or
+`null` to remove it); bad hours → 422 with a readable message, e.g. "Closing time must be after opening time".
 
 ```ts
 OwnerShop = {
@@ -44,7 +47,23 @@ OwnerShop = {
   category: { id, name, slug }, locality: { id, name, pincode, city },
   photos: { id, url /* absolute */, sort }[], coverUrl: string | null,
   publicUrl: string | null /* website URL once approved and active */,
+  weeklyHours: WeeklyHours | null,
+  openNow: boolean | null      /* the owner's Open/Closed for *today* (India time); null if unset or from an earlier day */,
+  openNowSetAt: string | null,
+  openStatus: OpenStatus | null,
   createdAt, updatedAt
+}
+
+// India time (Asia/Kolkata). 0–2 slots per day, [] = closed. "24:00" only as an end time. No overnight slots.
+WeeklyHours = { mon: [["09:00","13:00"],["16:00","21:00"]], tue: [...], …, sun: [] }
+
+// What customers see. Rules in src/lib/open-status.ts.
+OpenStatus = {
+  isOpen: boolean,
+  confirmed: boolean          /* true = set by the owner today; false = guessed from weeklyHours */,
+  label: "Open now" | "Closed now" | "Likely open" | "Likely closed",
+  detail: string | null       /* "Closes at 9:00 PM", "Open till midnight", "Opens tomorrow at 9:00 AM", … */,
+  setAt: string | null
 }
 ```
 
@@ -55,7 +74,7 @@ OwnerShop = {
 | POST | `/admin/login` | `{ email, password }`, sets the cookie |
 | POST | `/admin/logout` | clears the cookie |
 | POST | `/admin/shops` | create (status APPROVED by default) |
-| PUT | `/admin/shops/{id}` | edit. Also `ownerId` (null to unassign), `status`, `rejectedReason` (required with REJECTED) |
+| PUT | `/admin/shops/{id}` | edit. Also `ownerId` (null to unassign), `status`, `rejectedReason` (required with REJECTED), `weeklyHours` (null clears) |
 | DELETE | `/admin/shops/{id}` | soft delete (`isActive=false`) |
 | GET, POST | `/admin/owners` | list (with shopCount) and create `{ name, username, password, phone? }`. 409 if the username is taken |
 | PUT | `/admin/owners/{id}` | `{ name?, phone?, isActive?, password? }`. A reset or deactivation signs the owner out |

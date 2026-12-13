@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/db";
 import { ok, created, error } from "@/lib/api";
-import { ownerCreateShopSchema, checkShopRefs } from "@/lib/shops";
+import { ownerCreateShopSchema, checkShopRefs, withJsonNulls } from "@/lib/shops";
 import { OWNER_SHOP_INCLUDE, ownerPreflight, ownerRoute, serializeOwnerShop } from "@/lib/owner-api";
 
 // GET /api/v1/owner/shops → all of my shops (any status), newest first
@@ -20,7 +20,7 @@ export const POST = ownerRoute(async ({ req, owner }) => {
   if (refError) return error(refError, 422);
 
   const shop = await prisma.shop.create({
-    data: { ...data, ownerId: owner.id, status: "PENDING", verified: false, isFeatured: false },
+    data: { ...withJsonNulls(data), ownerId: owner.id, status: "PENDING", verified: false, isFeatured: false },
     include: OWNER_SHOP_INCLUDE,
   });
   return created(await serializeOwnerShop(shop));

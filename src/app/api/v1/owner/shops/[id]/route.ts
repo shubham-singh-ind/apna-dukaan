@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/db";
 import { ok, error } from "@/lib/api";
-import { ownerUpdateShopSchema, checkShopRefs } from "@/lib/shops";
+import { ownerUpdateShopSchema, checkShopRefs, withJsonNulls } from "@/lib/shops";
 import {
   OWNER_SHOP_INCLUDE,
   findOwnedShop,
@@ -27,7 +27,7 @@ export const PATCH = ownerRoute<P>(async ({ req, owner, params }) => {
   const resubmit = current.status === "REJECTED" ? { status: "PENDING" as const, rejectedReason: null } : {};
   const shop = await prisma.shop.update({
     where: { id: current.id },
-    data: { ...data, ...resubmit },
+    data: { ...withJsonNulls(data), ...resubmit },
     include: OWNER_SHOP_INCLUDE,
   });
   return ok(await serializeOwnerShop(shop));

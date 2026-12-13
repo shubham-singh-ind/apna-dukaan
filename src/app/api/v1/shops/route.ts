@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 import { PUBLIC_SHOP_WHERE } from "@/lib/shops";
 import { ok, handleError } from "@/lib/api";
+import { computeOpenStatus } from "@/lib/open-status";
 
 // GET /api/v1/shops?category=&locality=&q=&page=&pageSize=
 export async function GET(req: Request) {
@@ -37,7 +38,8 @@ export async function GET(req: Request) {
       prisma.shop.count({ where }),
     ]);
 
-    return ok({ shops, page, pageSize, total });
+    const now = new Date();
+    return ok({ shops: shops.map((s) => ({ ...s, openStatus: computeOpenStatus(s, now) })), page, pageSize, total });
   } catch (e) {
     return handleError(e);
   }

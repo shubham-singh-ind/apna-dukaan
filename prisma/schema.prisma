@@ -9,7 +9,7 @@ datasource db {
 }
 
 model Category {
-  id    String @id @default(cuid())
+  id       String  @id @default(cuid())
   name     String
   slug     String  @unique
   isActive Boolean @default(true)
@@ -34,20 +34,27 @@ model Locality {
 }
 
 model Shop {
-  id          String   @id @default(cuid())
-  name        String
-  categoryId  String
-  localityId  String
-  address     String   @db.VarChar(500)
-  lat         Float?
-  lng         Float?
-  phone       String?
-  whatsapp    String?
-  hours       String?  @db.VarChar(500)
-  description String?  @db.Text
-  verified    Boolean  @default(false)
-  isFeatured  Boolean  @default(false)
-  isActive    Boolean  @default(true)
+  id         String  @id @default(cuid())
+  name       String
+  categoryId String
+  localityId String
+  address    String  @db.VarChar(500)
+  lat        Float?
+  lng        Float?
+  phone      String?
+  whatsapp   String?
+  hours      String? @db.VarChar(500) // free-text timing note, e.g. "Lunch break 2–3 pm"
+
+  // Open/closed (see src/lib/open-status.ts). weeklyHours = { mon: [["09:00","21:00"]], …, sun: [] }.
+  // openNow is the owner's manual "Open now / Closed now"; it only counts on the
+  // same India-time day as openNowSetAt, after that the weekly hours are used.
+  weeklyHours  Json?
+  openNow      Boolean?
+  openNowSetAt DateTime?
+  description  String?   @db.Text
+  verified     Boolean   @default(false)
+  isFeatured   Boolean   @default(false)
+  isActive     Boolean   @default(true)
 
   // Owner app: who manages this shop, and whether an admin has approved it.
   // Public site shows only status = APPROVED AND isActive (see lib/shops.ts).

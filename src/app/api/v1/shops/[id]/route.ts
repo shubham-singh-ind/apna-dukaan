@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 import { PUBLIC_SHOP_WHERE } from "@/lib/shops";
 import { ok, error, handleError } from "@/lib/api";
+import { computeOpenStatus } from "@/lib/open-status";
 
 // GET /api/v1/shops/{id} — shop detail with photos + non-expired updates.
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -20,7 +21,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     });
 
     if (!shop) return error("Shop not found", 404);
-    return ok(shop);
+    return ok({ ...shop, openStatus: computeOpenStatus(shop) });
   } catch (e) {
     return handleError(e);
   }

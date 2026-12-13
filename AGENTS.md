@@ -26,11 +26,13 @@ The companion Flutter app lives in a separate repo: `~/Documents/engineering/flu
 
 ```
 prisma/schema.prisma          data model (Category, Locality, Shop, ShopPhoto, StockUpdate, Owner, Admin; enum ShopStatus)
+                              Shop.weeklyHours (Json), openNow/openNowSetAt (owner's Open/Closed today), hours = free-text note
 prisma/seed.ts                default admin + sample data
 prisma/export-from-supabase.ts, import-to-mysql.ts   one-time migration (done; keep for reference)
 server.js                     Plesk startup file
 src/lib/
-  shops.ts        PUBLIC_SHOP_WHERE (approved + active), owner-editable Zod schemas, checkShopRefs
+  shops.ts        PUBLIC_SHOP_WHERE (approved + active), owner-editable Zod schemas, checkShopRefs, withJsonNulls
+  open-status.ts  weekly-hours schema + computeOpenStatus ("Open now" / "Likely open"…), India time, JSON-LD hours
   owner-auth.ts   owner JWT (aud "owner", ver=tokenVersion), requireOwner(req), publicOwner()
   owner-api.ts    ownerRoute()/publicOwnerRoute() wrappers (auth + CORS + errors), findOwnedShop, serializeOwnerShop
   auth.ts         admin cookie JWT (rejects tokens that have an aud), requireAdmin()
@@ -41,8 +43,9 @@ src/lib/
 src/app/(public)/             public pages
 src/app/admin/(protected)/    admin pages (layout runs requireAdmin): shops, approvals, owners, categories, localities
 src/app/api/v1/               public routes; admin/* (cookie); owner/* (Bearer)
+src/components/public/        OpenStatus.tsx (status pill + weekly hours card for /shop/[id])
 src/components/admin/         ui.tsx (shared look: btn/input classes, Card, PageHeader, Badge, ShopStateBadge, …),
-                              icons.tsx, AdminNav (sidebar + mobile drawer + sign-out), ShopForm, PhotoManager,
+                              icons.tsx, AdminNav (sidebar + mobile drawer + sign-out), ShopForm, WeeklyHoursEditor, PhotoManager,
                               ShopOwnerPanel, OwnerManager, CatalogManager (categories + localities), …
 ```
 
@@ -56,6 +59,9 @@ src/components/admin/         ui.tsx (shared look: btn/input classes, Card, Page
 - **Status rules:** owner-created shop → `PENDING`. An owner editing a `REJECTED` shop → back to `PENDING`.
   Admin rejecting a shop requires `rejectedReason`.
 - **Signing owners out:** bump `Owner.tokenVersion`. Password change, admin reset and deactivation already do this.
+- **Open status:** never compute it by hand; call `computeOpenStatus(shop)` from `lib/open-status.ts`. The owner's
+  `openNow` counts only on the India-time day of `openNowSetAt`; otherwise `weeklyHours` gives "Likely open/closed".
+  Setting a JSON column to null needs `Prisma.DbNull`, so pass update data through `withJsonNulls`.
 - **Route files** (`route.ts`) may only export HTTP handlers and route config. Shared code goes in `src/lib`.
 - **Auth runs on the Node runtime.** Don't add Edge middleware auth (it broke on Vercel before).
 - **MySQL:** `String` maps to VARCHAR(191), so long text needs `@db.Text`/`@db.VarChar(n)`. Search is already

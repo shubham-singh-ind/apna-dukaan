@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Alert, Card, btn, cx, hint, input, label } from "./ui";
 import { CheckIcon, ExternalLinkIcon } from "./icons";
+import WeeklyHoursEditor from "./WeeklyHoursEditor";
+import type { WeeklyHours } from "@/lib/open-status";
 
 interface Option {
   id: string;
@@ -21,6 +23,7 @@ export interface ShopValues {
   phone: string | null;
   whatsapp: string | null;
   hours: string | null;
+  weeklyHours: WeeklyHours | null;
   description: string | null;
   verified: boolean;
   isFeatured: boolean;
@@ -34,6 +37,12 @@ interface Props {
 }
 
 type FieldErrors = Partial<Record<keyof ShopValues, string[]>>;
+
+/** Hidden input from WeeklyHoursEditor: "" = no schedule. */
+function parseHoursField(v: FormDataEntryValue | null): WeeklyHours | null {
+  const s = String(v ?? "");
+  return s ? (JSON.parse(s) as WeeklyHours) : null;
+}
 
 // Create/edit shop form, split into section cards with a sticky save bar.
 // POSTs to /api/v1/admin/shops (then goes to the edit page so photos can be
@@ -78,6 +87,7 @@ export default function ShopForm({ categories, localities, shop }: Props) {
       phone: str(form.get("phone")),
       whatsapp: str(form.get("whatsapp")),
       hours: str(form.get("hours")),
+      weeklyHours: parseHoursField(form.get("weeklyHours")) ?? empty,
       description: str(form.get("description")),
       verified: form.get("verified") === "on",
       isFeatured: form.get("isFeatured") === "on",
@@ -160,7 +170,25 @@ export default function ShopForm({ categories, localities, shop }: Props) {
         </div>
       </Card>
 
-      <Card title="Contact & hours">
+      <Card title="Opening hours" description="Customers see whether the shop is open now.">
+        <div className="space-y-4">
+          <WeeklyHoursEditor
+            initial={shop?.weeklyHours ?? null}
+            onChange={() => {
+              setDirty(true);
+              setSaved(false);
+            }}
+          />
+          {err("weeklyHours")}
+          <div>
+            <label className={label} htmlFor="hours">Timing note</label>
+            <input id="hours" name="hours" className={inputCls("hours")} defaultValue={shop?.hours ?? ""} placeholder="e.g. Lunch break 2–3 PM, closed on public holidays" />
+            {err("hours")}
+          </div>
+        </div>
+      </Card>
+
+      <Card title="Contact">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className={label} htmlFor="phone">Phone</label>
@@ -171,11 +199,6 @@ export default function ShopForm({ categories, localities, shop }: Props) {
             <label className={label} htmlFor="whatsapp">WhatsApp</label>
             <input id="whatsapp" name="whatsapp" type="tel" className={inputCls("whatsapp")} defaultValue={shop?.whatsapp ?? ""} placeholder="Same as phone if blank" />
             {err("whatsapp")}
-          </div>
-          <div className="sm:col-span-2">
-            <label className={label} htmlFor="hours">Opening hours</label>
-            <input id="hours" name="hours" className={inputCls("hours")} defaultValue={shop?.hours ?? ""} placeholder="e.g. Mon–Sat 9 AM – 9 PM, Sun closed" />
-            {err("hours")}
           </div>
         </div>
       </Card>

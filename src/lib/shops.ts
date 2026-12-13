@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { prisma } from "@/lib/db";
-import type { Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
+import { weeklyHoursSchema } from "@/lib/open-status";
 
 /** Filter for anything shown on the public site / public API. */
 export const PUBLIC_SHOP_WHERE = {
@@ -24,11 +25,23 @@ export const ownerEditableShopSchema = z.object({
   phone: optionalText,
   whatsapp: optionalText,
   hours: optionalText,
+  /** Weekly schedule (see lib/open-status.ts); null clears it. */
+  weeklyHours: weeklyHoursSchema.nullable().optional(),
   description: z.string().trim().max(5000).nullable().optional(),
 });
 
 export const ownerCreateShopSchema = ownerEditableShopSchema;
 export const ownerUpdateShopSchema = ownerEditableShopSchema.partial();
+
+/**
+ * Prisma needs `Prisma.DbNull` (not `null`) to clear a nullable Json column.
+ * Pass any parsed shop body through this before create/update.
+ */
+export function withJsonNulls<T extends { weeklyHours?: unknown }>(data: T) {
+  const { weeklyHours, ...rest } = data;
+  if (weeklyHours === undefined) return rest;
+  return { ...rest, weeklyHours: weeklyHours === null ? Prisma.DbNull : (weeklyHours as Prisma.InputJsonValue) };
+}
 
 /** Friendly 422 message if categoryId / localityId don't exist or are inactive. */
 export async function checkShopRefs(data: { categoryId?: string; localityId?: string }): Promise<string | null> {

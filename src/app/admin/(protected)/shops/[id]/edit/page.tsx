@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
+import { parseWeeklyHours } from "@/lib/open-status";
 import ShopForm from "@/components/admin/ShopForm";
 import PhotoManager from "@/components/admin/PhotoManager";
 import ShopOwnerPanel from "@/components/admin/ShopOwnerPanel";
@@ -76,6 +77,7 @@ export default async function EditShopPage({
               phone: shop.phone,
               whatsapp: shop.whatsapp,
               hours: shop.hours,
+              weeklyHours: parseWeeklyHours(shop.weeklyHours),
               description: shop.description,
               verified: shop.verified,
               isFeatured: shop.isFeatured,

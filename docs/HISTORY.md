@@ -3,6 +3,28 @@
 The newest entry comes first. Each entry records what changed, why, and anything a future agent needs to know.
 Keep entries short and link to files rather than pasting code.
 
+## 2026-12-13 — Shop open / closed status and weekly opening hours
+
+- **Why:** customers want to know whether a shop is open before they walk over. Owners tap Open/Closed in the app;
+  when they haven't, the weekly hours give a guess.
+- **Rules** ([lib/open-status.ts](../src/lib/open-status.ts), decided with the project owner):
+  - the owner's Open/Closed counts only on the India-time day it was set and resets at midnight;
+  - otherwise the weekly schedule gives **"Likely open" / "Likely closed"**, worded so it's clearly a guess;
+  - with neither, no status is shown.
+- **Schema:** `Shop.weeklyHours Json?`, `openNow Boolean?`, `openNowSetAt DateTime?`. The old free-text `hours`
+  stays as a "timing note" (e.g. "Wednesday weekly off"). **Deploy needs `npm run db:push`.**
+- **API:** new owner `PUT /owner/shops/{id}/open-status`. `OwnerShop` gains `weeklyHours`, `openNow`,
+  `openNowSetAt`, `openStatus`. Public shop list and detail return `openStatus`. Owner and admin create/edit accept
+  `weeklyHours`; clearing it uses `withJsonNulls` (in `lib/shops.ts`) because Prisma needs `Prisma.DbNull` for JSON nulls.
+- **Public shop page:** status pill under the name (green pulsing dot when confirmed open), with "Updated by the
+  shop today at …" or "Based on the shop's usual hours. Call to confirm." Plus a Mon–Sun **Opening hours** card with
+  today highlighted ([components/public/OpenStatus.tsx](../src/components/public/OpenStatus.tsx)). JSON-LD now uses
+  `openingHoursSpecification`.
+- **Admin:** "Opening hours" card in the shop editor ([WeeklyHoursEditor](../src/components/admin/WeeklyHoursEditor.tsx)):
+  per-day times, an optional break, "Copy Monday to every day", "Open 24 hours"; plus the timing note.
+- **Checked:** rule cases with a script; curl against a throwaway MySQL (set/clear/expired/24 h/422/404/CORS);
+  screenshots of the public page, the admin editor and the app.
+
 ## 2026-12-12 — Admin panel redesign
 
 - **New look:** indigo on slate, matching the public site and the app. Shared pieces are in
