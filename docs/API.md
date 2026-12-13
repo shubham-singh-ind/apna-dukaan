@@ -63,6 +63,9 @@ OpenStatus = {
   confirmed: boolean          /* true = set by the owner today; false = guessed from weeklyHours */,
   label: "Open now" | "Closed now" | "Likely open" | "Likely closed",
   detail: string | null       /* "Closes at 9:00 PM", "Open till midnight", "Opens tomorrow at 9:00 AM", … */,
+  next: {                     /* `detail` as data, so the app can translate it; null when detail is null */
+    kind: "opens" | "closes", offset: number /* days from today */, day: "mon"…"sun", time: "HH:MM"
+  } | null,
   setAt: string | null
 }
 ```

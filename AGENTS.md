@@ -61,6 +61,8 @@ src/components/admin/         ui.tsx (shared look: btn/input classes, Card, Page
 - **Signing owners out:** bump `Owner.tokenVersion`. Password change, admin reset and deactivation already do this.
 - **Open status:** never compute it by hand; call `computeOpenStatus(shop)` from `lib/open-status.ts`. The owner's
   `openNow` counts only on the India-time day of `openNowSetAt`; otherwise `weeklyHours` gives "Likely open/closed".
+  The owner app translates the status from `isOpen/confirmed/next` (its `AppText.statusDetail` copies `describeNext`),
+  so wording changes go in both repos.
   Setting a JSON column to null needs `Prisma.DbNull`, so pass update data through `withJsonNulls`.
 - **Route files** (`route.ts`) may only export HTTP handlers and route config. Shared code goes in `src/lib`.
 - **Auth runs on the Node runtime.** Don't add Edge middleware auth (it broke on Vercel before).

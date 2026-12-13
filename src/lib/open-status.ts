@@ -114,8 +114,18 @@ export interface OpenStatus {
   label: string;
   /** Extra line, e.g. "Closes at 9:00 PM", "Opens tomorrow at 9:00 AM", or null. */
   detail: string | null;
+  /** `detail` as data, so the app can show it in the owner's language. */
+  next: NextChange | null;
   /** When the owner set it (ISO), for "updated 2h ago"; null when from hours. */
   setAt: string | null;
+}
+
+/** The next opening or closing. offset = days from today (0 = today); time is "HH:MM" ("24:00" = midnight). */
+export interface NextChange {
+  kind: "opens" | "closes";
+  offset: number;
+  day: Day;
+  time: string;
 }
 
 export interface OpenStatusInput {
@@ -139,57 +149,49 @@ export function computeOpenStatus(shop: OpenStatusInput, now = new Date()): Open
   if (manual != null) {
     const setAt = new Date(shop.openNowSetAt!).toISOString();
     if (manual) {
-      return {
-        isOpen: true,
-        confirmed: true,
-        label: "Open now",
-        detail: current ? closesText(current[1]) : null,
-        setAt,
-      };
+      const next = current ? closes(current[1], clock.dayIndex) : null;
+      return { isOpen: true, confirmed: true, label: "Open now", detail: describeNext(next), next, setAt };
     }
     // Closed for the rest of today → next opening is tomorrow or later.
-    return {
-      isOpen: false,
-      confirmed: true,
-      label: "Closed now",
-      detail: hours ? opensText(hours, clock.dayIndex, 24 * 60) : null,
-      setAt,
-    };
+    const next = hours ? nextOpening(hours, clock.dayIndex, 24 * 60) : null;
+    return { isOpen: false, confirmed: true, label: "Closed now", detail: describeNext(next), next, setAt };
   }
 
   if (!hours || isOpenAllWeekClosed(hours)) return null;
   if (current) {
-    return { isOpen: true, confirmed: false, label: "Likely open", detail: closesText(current[1]), setAt: null };
+    const next = closes(current[1], clock.dayIndex);
+    return { isOpen: true, confirmed: false, label: "Likely open", detail: describeNext(next), next, setAt: null };
   }
-  return {
-    isOpen: false,
-    confirmed: false,
-    label: "Likely closed",
-    detail: opensText(hours, clock.dayIndex, clock.minutes),
-    setAt: null,
-  };
+  const next = nextOpening(hours, clock.dayIndex, clock.minutes);
+  return { isOpen: false, confirmed: false, label: "Likely closed", detail: describeNext(next), next, setAt: null };
 }
 
 function currentSlot(hours: WeeklyHours, dayIndex: number, minutes: number) {
   return hours[DAYS[dayIndex]!].find(([a, b]) => toMinutes(a) <= minutes && minutes < toMinutes(b)) ?? null;
 }
 
-function closesText(close: string) {
-  return close === "24:00" ? "Open till midnight" : `Closes at ${formatTime(close)}`;
+function closes(time: string, dayIndex: number): NextChange {
+  return { kind: "closes", offset: 0, day: DAYS[dayIndex]!, time };
 }
 
 /** Next opening strictly after `minutes` on `dayIndex`, looking up to a week ahead. */
-function opensText(hours: WeeklyHours, dayIndex: number, minutes: number): string | null {
+function nextOpening(hours: WeeklyHours, dayIndex: number, minutes: number): NextChange | null {
   for (let offset = 0; offset < 8; offset++) {
     const d = (dayIndex + offset) % 7;
     const slot = hours[DAYS[d]!].find(([a]) => offset > 0 || toMinutes(a) > minutes);
-    if (!slot) continue;
-    const when = offset === 0 ? "" : offset === 1 ? "tomorrow" : DAY_LABELS[DAYS[d]!];
-    // Opening at 00:00 means "from the start of that day": no time needed.
-    if (slot[0] === "00:00" && when) return `Opens ${when}`;
-    return `Opens ${when ? `${when} ` : ""}at ${formatTime(slot[0])}`;
+    if (slot) return { kind: "opens", offset, day: DAYS[d]!, time: slot[0] };
   }
   return null;
+}
+
+/** English text for a NextChange. The app has its own (translated) copy of this wording. */
+export function describeNext(next: NextChange | null): string | null {
+  if (!next) return null;
+  if (next.kind === "closes") return next.time === "24:00" ? "Open till midnight" : `Closes at ${formatTime(next.time)}`;
+  const when = next.offset === 0 ? "" : next.offset === 1 ? "tomorrow" : DAY_LABELS[next.day];
+  // Opening at 00:00 means "from the start of that day": no time needed.
+  if (next.time === "00:00" && when) return `Opens ${when}`;
+  return `Opens ${when ? `${when} ` : ""}at ${formatTime(next.time)}`;
 }
 
 /** schema.org openingHoursSpecification for the shop page's JSON-LD. */

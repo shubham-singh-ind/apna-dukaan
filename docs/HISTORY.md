@@ -3,6 +3,12 @@
 The newest entry comes first. Each entry records what changed, why, and anything a future agent needs to know.
 Keep entries short and link to files rather than pasting code.
 
+## 2026-12-13 — `openStatus.next` for the app's Hindi
+
+- `OpenStatus` gains `next: { kind, offset, day, time }`, the data behind `detail`, so the owner app can show it
+  in Hindi. `detail` is now built from it by `describeNext` in [lib/open-status.ts](../src/lib/open-status.ts);
+  the English text is unchanged. The app copies this wording (its `AppText.statusDetail`), so change both together.
+
 ## 2026-12-13 — Shop open / closed status and weekly opening hours
 
 - **Why:** customers want to know whether a shop is open before they walk over. Owners tap Open/Closed in the app;
