@@ -17,7 +17,7 @@ export interface CatalogItem {
   id: string;
   isActive: boolean;
   shops: number;
-  [key: string]: string | number | boolean;
+  [key: string]: string | number | boolean | null;
 }
 
 // Shared add / inline-edit / (de)activate list for categories and localities.
@@ -29,6 +29,8 @@ export default function CatalogManager({
   title,
   subtitle,
   noun,
+  lead,
+  children,
 }: {
   endpoint: string;
   items: CatalogItem[];
@@ -36,6 +38,10 @@ export default function CatalogManager({
   title: (item: CatalogItem) => string;
   subtitle: (item: CatalogItem) => string;
   noun: string;
+  /** Optional thing at the start of each row (e.g. the category icon). */
+  lead?: (item: CatalogItem, setError: (message: string | null) => void) => React.ReactNode;
+  /** Optional extra panel between the add form and the list. */
+  children?: React.ReactNode;
 }) {
   const router = useRouter();
   const createFields = fields.filter((f) => !f.editOnly);
@@ -89,6 +95,8 @@ export default function CatalogManager({
         </button>
       </form>
 
+      {children}
+
       <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
         {items.length === 0 && <li className="px-5 py-8 text-center text-sm text-slate-500">No {noun}s yet. Add one above.</li>}
         {items.map((item) => (
@@ -116,6 +124,7 @@ export default function CatalogManager({
               </form>
             ) : (
               <div className="flex items-center gap-3">
+                {lead?.(item, setError)}
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className={cx("font-medium", item.isActive ? "text-slate-900" : "text-slate-500")}>{title(item)}</span>

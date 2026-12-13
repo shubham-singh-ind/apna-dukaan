@@ -11,7 +11,7 @@ Only shops with `status = APPROVED` and `isActive = true` are returned.
 |---|---|---|
 | GET | `/shops?q=&category=<slug>&locality=<id>&page=&pageSize=` | → `{ shops, page, pageSize, total }`, max pageSize 50. Each shop has `openStatus` |
 | GET | `/shops/{id}` | with photos, non-expired stock updates and `openStatus` |
-| GET | `/categories` | active only; CORS like owner routes |
+| GET | `/categories` | active only; CORS like owner routes. Each has `iconUrl`: absolute URL of the uploaded icon, or null |
 | GET | `/localities` | active only; CORS like owner routes |
 | GET | `/api/health` | `{ status: "ok" }` |
 
@@ -44,7 +44,7 @@ OwnerShop = {
   id, name, description, address, lat, lng, phone, whatsapp, hours,
   status: "PENDING" | "APPROVED" | "REJECTED", rejectedReason: string | null,
   isActive, verified,
-  category: { id, name, slug }, locality: { id, name, pincode, city },
+  category: { id, name, slug, iconUrl }, locality: { id, name, pincode, city },
   photos: { id, url /* absolute */, sort }[], coverUrl: string | null,
   publicUrl: string | null /* website URL once approved and active */,
   weeklyHours: WeeklyHours | null,
@@ -84,3 +84,4 @@ OpenStatus = {
 | POST | `/admin/photos`, DELETE `/admin/photos/{id}` | shop photos (multipart `shopId`, `file`) |
 | PUT | `/admin/photos/order` | `{ shopId, ids }`: every photo of the shop exactly once, first = cover; else 422 |
 | `/admin/categories[/{id}]`, `/admin/localities[/{id}]`, `/admin/updates` | | CRUD |
+| POST, DELETE | `/admin/categories/{id}/icon` | POST multipart `file` (png/webp/jpeg, max 1 MB; the admin UI sends a 256 px PNG) sets `iconUrl` and deletes the old file; DELETE goes back to the built-in icon |

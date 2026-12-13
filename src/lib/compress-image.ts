@@ -38,6 +38,34 @@ export async function compressImage(file: File, maxSide = MAX_SIDE, quality = JP
   }
 }
 
+export const ICON_SIDE = 256;
+
+/**
+ * Category icons: fit inside 256×256 and save as PNG, keeping transparency. Small images are not
+ * enlarged. The result is what gets previewed and uploaded.
+ */
+export async function resizeIcon(file: File, maxSide = ICON_SIDE): Promise<CompressedImage> {
+  const img = await decode(file);
+  try {
+    const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+    const width = Math.max(1, Math.round(img.width * scale));
+    const height = Math.max(1, Math.round(img.height * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Canvas is not available");
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img.source, 0, 0, width, height);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+    if (!blob) throw new Error("Could not resize the icon");
+    return { blob, name: `${file.name.replace(/\.[^.]+$/, "") || "icon"}.png`, width, height, originalSize: file.size };
+  } finally {
+    img.close();
+  }
+}
+
 /** Decodes with the camera rotation (EXIF orientation) applied. */
 async function decode(file: File) {
   if (typeof createImageBitmap === "function") {

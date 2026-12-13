@@ -89,7 +89,7 @@ export function publicOwnerRoute(fn: (req: Request) => Promise<Response>) {
 
 // --- Shops ---------------------------------------------------------------------
 export const OWNER_SHOP_INCLUDE = {
-  category: { select: { id: true, name: true, slug: true } },
+  category: { select: { id: true, name: true, slug: true, iconUrl: true } },
   locality: { select: { id: true, name: true, pincode: true, city: true } },
   photos: { orderBy: { sort: "asc" }, select: { id: true, url: true, sort: true } },
 } satisfies Prisma.ShopInclude;
@@ -129,7 +129,7 @@ export async function serializeOwnerShop(shop: OwnerShopRow) {
     rejectedReason: shop.rejectedReason,
     isActive: shop.isActive,
     verified: shop.verified,
-    category: shop.category,
+    category: { ...shop.category, iconUrl: shop.category.iconUrl ? absoluteUrl(shop.category.iconUrl, base) : null },
     locality: shop.locality,
     photos,
     coverUrl: photos[0]?.url ?? null,

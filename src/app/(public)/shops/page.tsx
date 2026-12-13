@@ -3,7 +3,7 @@ import { prisma } from "@/lib/db";
 import { PUBLIC_SHOP_WHERE } from "@/lib/shops";
 import { type ShopCardData } from "@/components/ShopCard";
 import NearbyShops from "@/components/NearbyShops";
-import { StoreIcon, ChevronRightIcon } from "@/components/icons";
+import { StoreIcon, ChevronRightIcon, CategoryIcon } from "@/components/icons";
 
 export const dynamic = "force-dynamic";
 
@@ -50,12 +50,17 @@ export default async function ShopsPage({ searchParams }: { searchParams: Search
         <span className="text-slate-900">{heading}</span>
       </nav>
 
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">{heading}</h1>
-        <p className="text-sm text-slate-500">
-          {shops.length} {shops.length === 1 ? "shop" : "shops"}
-          {localityRow && categoryRow ? ` in ${localityRow.name}` : ""}
-        </p>
+      <div className="flex items-center gap-3">
+        {categoryRow?.iconUrl && (
+          <CategoryIcon slug={categoryRow.slug} iconUrl={categoryRow.iconUrl} imageClassName="h-12 w-12 flex-none" />
+        )}
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">{heading}</h1>
+          <p className="text-sm text-slate-500">
+            {shops.length} {shops.length === 1 ? "shop" : "shops"}
+            {localityRow && categoryRow ? ` in ${localityRow.name}` : ""}
+          </p>
+        </div>
       </div>
 
       {shops.length === 0 ? (

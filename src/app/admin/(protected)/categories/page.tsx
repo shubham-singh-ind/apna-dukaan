@@ -17,7 +17,7 @@ export default async function AdminCategoriesPage() {
         description={`${categories.length} total · ${categories.filter((c) => c.isActive).length} active. Inactive ones are hidden from pickers and the public site.`}
       />
       <CategoryManager
-        categories={categories.map((c) => ({ id: c.id, name: c.name, slug: c.slug, isActive: c.isActive, shops: c._count.shops }))}
+        categories={categories.map((c) => ({ id: c.id, name: c.name, slug: c.slug, isActive: c.isActive, iconUrl: c.iconUrl, shops: c._count.shops }))}
       />
     </div>
   );

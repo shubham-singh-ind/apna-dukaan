@@ -146,7 +146,25 @@ export const StoreIcon = ({ className }: P) => (
 );
 
 // Pick a category icon by slug/name keywords; falls back to a storefront.
-export function CategoryIcon({ slug, className }: { slug: string; className?: string }) {
+/**
+ * A category's icon: the uploaded PNG when there is one (`iconUrl`), otherwise a built-in SVG picked
+ * from keywords in the slug. Size the PNG with `imageClassName` (it needs more room than the SVG).
+ */
+export function CategoryIcon({
+  slug,
+  iconUrl,
+  className,
+  imageClassName,
+}: {
+  slug: string;
+  iconUrl?: string | null;
+  className?: string;
+  imageClassName?: string;
+}) {
+  if (iconUrl) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={iconUrl} alt="" loading="lazy" decoding="async" className={`${imageClassName ?? className ?? ""} object-contain`} />;
+  }
   const s = slug.toLowerCase();
   if (/grocer|kirana|super|mart|vegetable|fruit/.test(s))
     return <ShoppingCartIcon className={className} />;

@@ -10,6 +10,7 @@ import path from "node:path";
 export const UPLOAD_URL_PREFIX = "/uploads/";
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_BYTES = 4 * 1024 * 1024;
+const ICON_MAX_BYTES = 1024 * 1024;
 
 export function uploadDir(): string {
   return path.resolve(process.env.UPLOAD_DIR || path.join(process.cwd(), "uploads"));
@@ -47,17 +48,17 @@ export function resolveUploadPath(urlOrSegments: string | string[]): string | nu
   return full;
 }
 
-/** Save one image for a shop and return its public URL. Validates type + size. */
-export async function uploadShopPhoto(shopId: string, file: File): Promise<string> {
+/** Save an image under `<folder>/<uuid>.<ext>` and return its public URL. Validates type + size. */
+async function saveImage(folder: string, file: File, maxBytes: number): Promise<string> {
   if (!ALLOWED_TYPES.includes(file.type)) {
     throw new Error(`Unsupported image type: ${file.type || "unknown"} (jpeg, png, webp only)`);
   }
-  if (file.size > MAX_BYTES) {
-    throw new Error("Image too large (max 4MB).");
+  if (file.size > maxBytes) {
+    throw new Error(`Image too large (max ${Math.round(maxBytes / (1024 * 1024))}MB).`);
   }
-  if (!/^[a-zA-Z0-9_-]+$/.test(shopId)) throw new Error("Invalid shop id");
+  if (!/^[a-zA-Z0-9_-]+$/.test(folder)) throw new Error("Invalid upload folder");
 
-  const rel = `${shopId}/${crypto.randomUUID()}.${extFor(file.type)}`;
+  const rel = `${folder}/${crypto.randomUUID()}.${extFor(file.type)}`;
   const full = resolveUploadPath(UPLOAD_URL_PREFIX + rel);
   if (!full) throw new Error("Invalid upload path");
 
@@ -66,12 +67,23 @@ export async function uploadShopPhoto(shopId: string, file: File): Promise<strin
   return UPLOAD_URL_PREFIX + rel;
 }
 
-/** Best-effort removal of a stored file given its public URL. */
-export async function deleteShopPhotoByUrl(url: string): Promise<void> {
+/** Save one image for a shop and return its public URL. */
+export function uploadShopPhoto(shopId: string, file: File): Promise<string> {
+  return saveImage(shopId, file, MAX_BYTES);
+}
+
+/** Save a category icon (`/uploads/categories/<uuid>.png`, max 1 MB) and return its public URL. */
+export function uploadCategoryIcon(file: File): Promise<string> {
+  return saveImage("categories", file, ICON_MAX_BYTES);
+}
+
+/** Best-effort removal of a stored file (shop photo or category icon) given its public URL. */
+export async function deleteUploadByUrl(url: string): Promise<void> {
   const full = resolveUploadPath(url);
   if (!full) return; // not a file we manage
   await unlink(full).catch(() => {});
 }
+export const deleteShopPhotoByUrl = deleteUploadByUrl;
 
 /**
  * For next/og: inline a local upload as a data: URL (Satori can't fetch a

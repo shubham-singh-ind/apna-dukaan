@@ -20,7 +20,7 @@ const SHOP_INCLUDE = {
 };
 
 export default async function HomePage() {
-  let categories: { id: string; name: string; slug: string }[] = [];
+  let categories: { id: string; name: string; slug: string; iconUrl: string | null }[] = [];
   let localities: { id: string; name: string; pincode: string }[] = [];
   let featured: ShopCardData[] = [];
   let dbConnected = true;
@@ -94,8 +94,14 @@ export default async function HomePage() {
                 href={`/shops?category=${c.slug}`}
                 className="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-indigo-300 hover:shadow-md"
               >
-                <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 transition group-hover:bg-indigo-600 group-hover:text-white">
-                  <CategoryIcon slug={c.slug} className="h-5 w-5" />
+                <span
+                  className={
+                    c.iconUrl
+                      ? "flex h-10 w-10 flex-none items-center justify-center"
+                      : "flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 transition group-hover:bg-indigo-600 group-hover:text-white"
+                  }
+                >
+                  <CategoryIcon slug={c.slug} iconUrl={c.iconUrl} className="h-5 w-5" imageClassName="h-10 w-10" />
                 </span>
                 <span className="font-medium text-slate-800">{c.name}</span>
               </Link>

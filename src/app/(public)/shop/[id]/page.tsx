@@ -13,6 +13,7 @@ import {
   ClockIcon,
   BadgeCheckIcon,
   NavigationIcon,
+  CategoryIcon,
 } from "@/components/icons";
 
 type Params = Promise<{ id: string }>;
@@ -128,7 +129,10 @@ export default async function ShopDetailPage({ params }: { params: Params }) {
           )}
         </div>
         <p className="flex items-center gap-1.5 text-slate-500">
-          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-sm text-slate-600">
+          <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-sm text-slate-600">
+            {shop.category.iconUrl && (
+              <CategoryIcon slug={shop.category.slug} iconUrl={shop.category.iconUrl} imageClassName="-ml-1 h-5 w-5" />
+            )}
             {shop.category.name}
           </span>
           <span className="flex items-center gap-1 text-sm">
