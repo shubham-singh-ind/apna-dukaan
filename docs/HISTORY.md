@@ -3,6 +3,17 @@
 The newest entry comes first. Each entry records what changed, why, and anything a future agent needs to know.
 Keep entries short and link to files rather than pasting code.
 
+## 2026-12-14 — Admin "System check" page (domain move)
+
+- After moving to apnadukaan.co.in every `/uploads/…` file returned 404 from our handler: the photos folder
+  moved to `/var/www/vhosts/apnadukaan.co.in/httpdocs/apna-dukaan-uploads`, but the running app kept reading the
+  old `UPLOAD_DIR`. From outside we couldn't tell why, so: **`/admin/system`** (admin only, not in the nav)
+  shows the `UPLOAD_DIR` value as received (quoted, to reveal stray spaces), the folder used, whether it exists
+  and is readable/writable, what it contains, whether recent icons/photos from the DB are found there, the
+  user the app runs as, the app folder, `NEXT_PUBLIC_APP_URL`, and when the process started (to confirm a restart).
+- The owner app's built-in API address is still `https://apnadukaan.store` (lib/core/config.dart); that domain
+  no longer serves the site, so installed APKs need it as a Plesk alias or a new APK.
+
 ## 2026-12-13 — Category search words (admin), Hindi script and typos in search
 
 - `Category.keywords` (Text, comma-separated; **needs `db:push`**). Admin → Categories → edit (pencil) has a

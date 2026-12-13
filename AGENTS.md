@@ -49,7 +49,8 @@ src/lib/
   api.ts          ok/created/error/handleError: { data } | { error: { message, details } }
   base-url.ts     base URL from the request host
 src/app/(public)/             public pages
-src/app/admin/(protected)/    admin pages (layout runs requireAdmin): shops, approvals, owners, categories, localities
+src/app/admin/(protected)/    admin pages (layout runs requireAdmin): shops, approvals, owners, categories, localities,
+                              system (/admin/system: upload folder + server check, not in the nav)
 src/app/api/v1/               public routes; admin/* (cookie); owner/* (Bearer)
 src/components/public/        OpenStatus.tsx (status pill + weekly hours card for /shop/[id])
 src/components/admin/         ui.tsx (shared look: btn/input classes, Card, PageHeader, Badge, ShopStateBadge, …),
