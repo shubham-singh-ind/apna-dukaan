@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { StoreIcon, SearchIcon } from "@/components/icons";
+import { SearchIcon } from "@/components/icons";
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -7,9 +7,8 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
       <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
           <Link href="/" className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white">
-              <StoreIcon className="h-5 w-5" />
-            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/mark.png" alt="" width={32} height={32} className="h-8 w-8 object-contain" />
             <span className="text-lg font-bold tracking-tight text-slate-900">Apna Dukaan</span>
           </Link>
           <nav className="flex items-center gap-1 text-sm">
@@ -35,7 +34,8 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
       <footer className="border-t border-slate-200 bg-white">
         <div className="mx-auto flex max-w-5xl flex-col gap-1 px-4 py-6 text-sm text-slate-500">
           <div className="flex items-center gap-2 font-semibold text-slate-700">
-            <StoreIcon className="h-4 w-4 text-indigo-600" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/mark.png" alt="" width={20} height={20} loading="lazy" className="h-5 w-5 object-contain" />
             Apna Dukaan
           </div>
           <p>Discover trusted neighborhood shops near you.</p>

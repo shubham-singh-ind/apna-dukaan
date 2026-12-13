@@ -2,7 +2,6 @@
 
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { StoreIcon } from "@/components/icons";
 import { Alert, btn, cx, input, label } from "@/components/admin/ui";
 
 export default function AdminLoginPage() {
@@ -45,11 +44,11 @@ function LoginForm() {
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-900 p-4">
       <div className="w-full max-w-sm">
         <div className="mb-6 flex flex-col items-center text-center text-white">
-          <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25">
-            <StoreIcon className="h-6 w-6" />
-          </span>
-          <h1 className="text-2xl font-bold tracking-tight">Apna Dukaan</h1>
-          <p className="text-sm text-indigo-100">Admin panel</p>
+          {/* The badge already shows the name; the h1 stays for screen readers. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/logo.png" alt="" width={128} height={128} className="mb-3 h-32 w-32 drop-shadow-lg" />
+          <h1 className="sr-only">Apna Dukaan</h1>
+          <p className="text-sm font-medium text-indigo-100">Admin panel</p>
         </div>
         <form onSubmit={onSubmit} className="space-y-4 rounded-2xl bg-white p-6 shadow-xl">
           <div>

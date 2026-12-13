@@ -26,6 +26,7 @@ The companion Flutter app lives in a separate repo: `~/Documents/engineering/flu
 
 ```
 prisma/schema.prisma          data model (Category, Locality, Shop, ShopPhoto, StockUpdate, Owner, Admin; enum ShopStatus)
+                              Category.iconUrl = uploaded PNG (`/uploads/categories/…`), null = built-in SVG
                               Shop.weeklyHours (Json), openNow/openNowSetAt (owner's Open/Closed today), hours = free-text note
 prisma/seed.ts                default admin + sample data
 prisma/export-from-supabase.ts, import-to-mysql.ts   one-time migration (done; keep for reference)
@@ -36,8 +37,8 @@ src/lib/
   owner-auth.ts   owner JWT (aud "owner", ver=tokenVersion), requireOwner(req), publicOwner()
   owner-api.ts    ownerRoute()/publicOwnerRoute() wrappers (auth + CORS + errors), findOwnedShop, serializeOwnerShop
   auth.ts         admin cookie JWT (rejects tokens that have an aud), requireAdmin()
-  compress-image.ts  browser-only: shrink photos before upload (1280 px, JPEG 75, no EXIF), formatBytes
-  storage.ts      disk uploads, resolveUploadPath (traversal-safe), imageSrcForOg, absoluteUrl
+  compress-image.ts  browser-only: shrink photos before upload (1280 px, JPEG 75, no EXIF); resizeIcon (256 px PNG); formatBytes
+  storage.ts      disk uploads (shop photos, category icons), resolveUploadPath (traversal-safe), imageSrcForOg, absoluteUrl
   rate-limit.ts   in-memory limiter (single process)
   api.ts          ok/created/error/handleError: { data } | { error: { message, details } }
   base-url.ts     base URL from the request host
@@ -47,7 +48,7 @@ src/app/api/v1/               public routes; admin/* (cookie); owner/* (Bearer)
 src/components/public/        OpenStatus.tsx (status pill + weekly hours card for /shop/[id])
 src/components/admin/         ui.tsx (shared look: btn/input classes, Card, PageHeader, Badge, ShopStateBadge, …),
                               icons.tsx, AdminNav (sidebar + mobile drawer + sign-out), ShopForm, WeeklyHoursEditor, PhotoManager,
-                              ShopOwnerPanel, OwnerManager, CatalogManager (categories + localities), …
+                              ShopOwnerPanel, OwnerManager, CatalogManager (categories + localities; CategoryManager adds icon upload), …
 ```
 
 ## Rules and conventions
@@ -71,6 +72,10 @@ src/components/admin/         ui.tsx (shared look: btn/input classes, Card, Page
   case-insensitive through the collation, so don't use Prisma `mode: "insensitive"`.
 - **Admin UI:** build from `components/admin/ui.tsx` + `components/admin/icons.tsx` (indigo on slate, white
   rounded cards). Don't add one-off button or input styles. Admin list filters are GET params on server pages.
+- **Category icons:** always render with `CategoryIcon({slug, iconUrl})` from `components/icons.tsx` (uploaded
+  PNG, else the built-in SVG). APIs the app reads return `iconUrl` as an absolute URL.
+- **Brand:** `public/brand/mark.png` (pin mark, small sizes) and `public/brand/logo.png` (full round badge);
+  favicons are `src/app/favicon.ico`, `icon.png`, `apple-icon.png`. Use the mark below ~64 px.
 - Public pages use plain server components, native `<img>` (no `next/image`) and inline SVG icons. Keep the JS tiny.
 
 ## Commands

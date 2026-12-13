@@ -3,6 +3,35 @@
 The newest entry comes first. Each entry records what changed, why, and anything a future agent needs to know.
 Keep entries short and link to files rather than pasting code.
 
+## 2026-12-13 — Brand logo and favicon
+
+- From the project owner's round badge ("Apna Dukaan Local Shop Finder.png", 1254 px, transparent corners).
+- The badge's text is unreadable at tab size, so small uses take only the **map-pin shop mark**, cut out with a
+  transparent background:
+  - `src/app/favicon.ico` (16/32/48), `src/app/icon.png` (256), `src/app/apple-icon.png` (180, on the badge's cream
+    `#FDF4E3`). Next.js adds the `<link>` tags itself.
+  - `public/brand/mark.png`: logo in the public header and footer and the admin sidebar.
+- `public/brand/logo.png` (full badge, 512 px): admin login page (the `<h1>` is now screen-reader only).
+- The site's indigo theme is unchanged; the brand colours are maroon `#82021B` and cream.
+
+## 2026-12-13 — Category icons
+
+- **Why:** categories only had built-in SVG icons chosen by keywords in the slug; the project owner has PNG icons.
+- `Category.iconUrl` (nullable). **Deploy needs `npm run db:push`.** Icons are stored on disk like photos, as
+  `/uploads/categories/<uuid>.png` ([storage.ts](../src/lib/storage.ts) `uploadCategoryIcon`, max 1 MB).
+- Admin → Categories ([CategoryManager](../src/components/admin/CategoryManager.tsx)): click a row's icon to upload
+  or change it, ✕ to remove it. **Upload icons in bulk** takes many files and matches each file name to a
+  category slug or name (`grocery.png`, `Medical Store.png`); files that match nothing are listed. The browser
+  resizes to 256 px PNG with transparency kept (`resizeIcon` in [compress-image.ts](../src/lib/compress-image.ts)).
+  Replacing or removing an icon deletes the old file.
+- API: `POST`/`DELETE /admin/categories/{id}/icon`. Public `/categories` and the owner shop's `category` include
+  `iconUrl` as an **absolute** URL (for the app), or null.
+- Public site: `CategoryIcon` in [components/icons.tsx](../src/components/icons.tsx) takes `iconUrl` and shows the
+  PNG, falling back to the SVG. It's used on the home grid, the `/shops?category=` heading and the shop page's
+  category pill.
+- Checked with a local DB in Chrome: bulk upload of 4 files (3 matched, 1 listed as unmatched), stored at 256×256
+  RGBA; replace/remove deleted old files; a text file was rejected and the route needs the admin session.
+
 ## 2026-12-13 — Admin: photos made smaller before upload
 
 - [lib/compress-image.ts](../src/lib/compress-image.ts) (browser-only) shrinks each photo before upload: longest

@@ -47,9 +47,8 @@ export default function AdminNav({ pending, email }: { pending: number; email?: 
 
   const brand = (
     <Link href="/admin" className="flex items-center gap-2.5">
-      <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-sm">
-        <StoreIcon className="h-5 w-5" />
-      </span>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/brand/mark.png" alt="" width={36} height={36} className="h-9 w-9 object-contain" />
       <span className="leading-tight">
         <span className="block font-bold tracking-tight text-slate-900">Apna Dukaan</span>
         <span className="block text-xs text-slate-500">Admin</span>
