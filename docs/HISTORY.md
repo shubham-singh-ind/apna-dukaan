@@ -3,6 +3,13 @@
 The newest entry comes first. Each entry records what changed, why, and anything a future agent needs to know.
 Keep entries short and link to files rather than pasting code.
 
+## 2026-12-14 — Uploads path fixed on the server; PLESK.md fix
+
+- Root cause of the missing photos after the move to apnadukaan.co.in: `UPLOAD_DIR` pointed at the wrong
+  path (the app folder shares the domain's name, so File Manager paths were misread). Fixed on the server.
+- [PLESK.md](../PLESK.md) no longer suggests `httpdocs` for photos: use `/var/www/vhosts/<domain>/apna-dukaan-uploads`
+  and check [`/admin/system`](../src/app/admin/(protected)/system/page.tsx) after setting it.
+
 ## 2026-12-14 — Admin "System check" page (domain move)
 
 - After moving to apnadukaan.co.in every `/uploads/…` file returned 404 from our handler: the photos folder

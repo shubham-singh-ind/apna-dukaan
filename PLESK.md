@@ -30,8 +30,13 @@ Plesk → your domain → **Git**, add `https://github.com/shubham-singh-ind/apn
 `/var/www/vhosts/<domain>/apna-dukaan`). If you don't use Git, upload a zip of the repo
 **without** `node_modules`, `.next`, `.env` or `.vercel`.
 
-Create the photo folder **outside** the code folder so redeploys never touch it,
-e.g. `/var/www/vhosts/apnadukaan.store/httpdocs/apna-dukaan-uploads` (File Manager → New Folder).
+Create the photo folder **outside** the code folder and outside `httpdocs`, in the subscription's
+home folder, so redeploys never touch it and the web server can't serve it directly:
+`/var/www/vhosts/<domain>/apna-dukaan-uploads` (File Manager → **Home directory** → New Folder).
+
+Careful: if the app folder has the same name as the domain (e.g. `/var/www/vhosts/apnadukaan.co.in/apnadukaan.co.in`),
+File Manager paths are easy to misread. After setting `UPLOAD_DIR`, open **`/admin/system`**: it must say the
+folder exists and the stored icons/photos are "Found".
 
 ## 3. Configure Node.js
 
@@ -60,7 +65,7 @@ Variables:
 | `DATABASE_URL` | the MySQL URL from step 1 |
 | `JWT_SECRET` | a long random string (`openssl rand -base64 32`) — can reuse the Vercel one so admins stay logged in |
 | `JWT_EXPIRES_IN` | `7d` |
-| `UPLOAD_DIR` | `/var/www/vhosts/apnadukaan.store/httpdocs/apna-dukaan-uploads` |
+| `UPLOAD_DIR` | `/var/www/vhosts/<domain>/apna-dukaan-uploads` (full absolute path, no trailing spaces) |
 | `NEXT_PUBLIC_APP_URL` | `https://<your-domain>` |
 
 ## 4. Install, create tables, build
